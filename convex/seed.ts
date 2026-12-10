@@ -1,5 +1,7 @@
+import { v } from "convex/values";
 import { internalMutation, mutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import { educationLevelValidator } from "./schema";
 import { SEED_COMMENTS, SEED_INSTITUTIONS, SEED_NOTES, SEED_SUBJECTS } from "../lib/seed-data";
 import {
   SEED_FORUM_COMMUNITIES,
@@ -48,6 +50,72 @@ export const syncSlovenianInstitutions = internalMutation({
   },
 });
 
+export const syncSlovenianSubjects = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    let inserted = 0;
+    let updated = 0;
+    for (const subject of SEED_SUBJECTS) {
+      const existing = await ctx.db
+        .query("subjects")
+        .withIndex("by_slug", (q) => q.eq("slug", subject.slug))
+        .unique();
+
+      const payload = {
+        slug: subject.slug,
+        name: subject.name,
+        level: subject.level,
+        institutionSlug: subject.institutionSlug,
+        category: subject.category,
+      };
+
+      if (existing) {
+        await ctx.db.patch(existing._id, payload);
+        updated++;
+      } else {
+        await ctx.db.insert("subjects", payload);
+        inserted++;
+      }
+    }
+    return { inserted, updated, totalProcessed: SEED_SUBJECTS.length };
+  },
+});
+
+export const upsertProgramsBatch = internalMutation({
+  args: {
+    items: v.array(
+      v.object({
+        slug: v.string(),
+        name: v.string(),
+        level: educationLevelValidator,
+        institutionSlug: v.string(),
+        degreeType: v.optional(v.string()),
+        durationYears: v.optional(v.number()),
+        subjectSlugs: v.optional(v.array(v.string())),
+      })
+    ),
+  },
+  handler: async (ctx, args) => {
+    let inserted = 0;
+    let updated = 0;
+    for (const item of args.items) {
+      const existing = await ctx.db
+        .query("programs")
+        .withIndex("by_slug", (q) => q.eq("slug", item.slug))
+        .unique();
+
+      if (existing) {
+        await ctx.db.patch(existing._id, item);
+        updated++;
+      } else {
+        await ctx.db.insert("programs", item);
+        inserted++;
+      }
+    }
+    return { inserted, updated, totalProcessed: args.items.length };
+  },
+});
+
 export const seedInitialData = mutation({
   args: {},
   handler: async (ctx) => {
@@ -80,6 +148,7 @@ export const seedInitialData = mutation({
           name: subject.name,
           level: subject.level,
           institutionSlug: subject.institutionSlug,
+          category: subject.category,
         });
         insertedSubjects++;
       }

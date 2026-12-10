@@ -35,12 +35,24 @@ export interface Institution {
   notesCount?: number;
 }
 
+export interface Program {
+  id: string;
+  slug: string;
+  name: string;
+  level: EducationLevel;
+  institutionSlug: string;
+  degreeType?: string;
+  durationYears?: number;
+  subjectSlugs?: string[];
+}
+
 export interface Subject {
   id: string;
   slug: string;
   name: string;
   level: EducationLevel;
   institutionSlug?: string;
+  category?: string;
 }
 
 export interface AuthorSummary {

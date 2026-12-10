@@ -42,6 +42,7 @@ export interface CreateNoteInput {
   level: EducationLevel;
   category: NoteCategory;
   institutionSlug: string;
+  programSlug?: string;
   customInstitutionName?: string;
   customInstitutionCity?: string;
   subjectSlug: string;
@@ -51,6 +52,14 @@ export interface CreateNoteInput {
   file?: File | null;
   previewMarkdown: string;
   pageCount: number;
+}
+
+export interface CreateSubjectInput {
+  name: string;
+  level: EducationLevel;
+  institutionSlug?: string;
+  programSlug?: string;
+  category?: string;
 }
 
 export interface SubmitReportInput {
@@ -86,6 +95,9 @@ interface ZapiskiContextValue {
   toggleBookmark: (noteId: string) => Promise<void>;
   incrementDownload: (noteId: string) => Promise<void>;
   addComment: (noteId: string, body: string) => Promise<void>;
+  createSubject: (
+    input: CreateSubjectInput
+  ) => Promise<{ slug: string; name: string; alreadyExisted: boolean }>;
   createNote: (input: CreateNoteInput) => Promise<{ slug: string }>;
   submitReport: (input: SubmitReportInput) => Promise<void>;
 }
@@ -100,7 +112,7 @@ const STORAGE_KEYS = {
   votes: "zapiski_local_votes_v2",
   bookmarks: "zapiski_local_bookmarks_v2",
   institutions: "zapiski_local_institutions_v3",
-  subjects: "zapiski_local_subjects_v2",
+  subjects: "zapiski_local_subjects_v3",
 };
 
 const storageListeners = new Set<() => void>();
@@ -280,6 +292,7 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
         name: s.name,
         level: s.level,
         institutionSlug: s.institutionSlug,
+        category: s.category,
       })),
     [rawSubjects]
   );
@@ -417,6 +430,30 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
     [createCommentMutation, user, requireAuth]
   );
 
+  const createSubject = useCallback(
+    async (input: CreateSubjectInput) => {
+      if (!user) {
+        requireAuth();
+        throw new Error("Za dodajanje novega predmeta se moraš prijaviti.");
+      }
+      const trimmed = input.name.trim();
+      const result = await createSubjectMutation({
+        slug: slugify(trimmed),
+        name: trimmed,
+        level: input.level,
+        institutionSlug: input.institutionSlug,
+        programSlug: input.programSlug,
+        category: input.category,
+      });
+      return {
+        slug: result.slug,
+        name: result.name,
+        alreadyExisted: result.alreadyExisted,
+      };
+    },
+    [createSubjectMutation, user, requireAuth]
+  );
+
   const createNote = useCallback(
     async (input: CreateNoteInput) => {
       if (!user) {
@@ -447,15 +484,18 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
         subjects.find((s) => s.slug === subjectSlug)?.name ?? "";
 
       if (subjectSlug === "__custom__" && input.customSubjectName) {
-        subjectName = input.customSubjectName.trim();
-        subjectSlug = slugify(subjectName);
-        await createSubjectMutation({
-          slug: subjectSlug,
-          name: subjectName,
+        const createdSubject = await createSubjectMutation({
+          slug: slugify(input.customSubjectName.trim()),
+          name: input.customSubjectName.trim(),
           level: input.level,
           institutionSlug:
-            input.level === "university" ? institutionSlug : undefined,
+            input.institutionSlug && input.institutionSlug !== "__custom__"
+              ? institutionSlug
+              : undefined,
+          programSlug: input.programSlug || undefined,
         });
+        subjectName = createdSubject.name;
+        subjectSlug = createdSubject.slug;
       }
 
       let storageId: Id<"_storage"> | undefined;
@@ -563,6 +603,7 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
     toggleBookmark,
     incrementDownload,
     addComment,
+    createSubject,
     createNote,
     submitReport,
   };
@@ -721,6 +762,49 @@ function LocalPreviewBridge({ children }: { children: React.ReactNode }) {
     [user, requireAuth, setComments, setNotes]
   );
 
+  const createSubject = useCallback(
+    async (input: CreateSubjectInput) => {
+      if (!user) {
+        requireAuth();
+        throw new Error("Za dodajanje novega predmeta se moraš prijaviti.");
+      }
+      const trimmed = input.name.trim();
+      if (trimmed.length < 2) {
+        throw new Error("Ime predmeta mora imeti vsaj 2 znaka.");
+      }
+      const baseSlug = slugify(trimmed);
+      const existing = subjects.find(
+        (s) =>
+          s.slug === baseSlug &&
+          s.level === input.level &&
+          (!s.institutionSlug ||
+            !input.institutionSlug ||
+            s.institutionSlug === input.institutionSlug)
+      );
+      if (existing) {
+        return {
+          slug: existing.slug,
+          name: existing.name,
+          alreadyExisted: true,
+        };
+      }
+      const finalSlug = subjects.some((s) => s.slug === baseSlug)
+        ? `${input.institutionSlug ?? input.level}-${baseSlug}`
+        : baseSlug;
+      const newSubject: Subject = {
+        id: `sub-${Date.now()}`,
+        slug: finalSlug,
+        name: trimmed,
+        level: input.level,
+        institutionSlug: input.institutionSlug,
+        category: input.category || "Dodani predmeti",
+      };
+      setSubjects((prev) => [...prev, newSubject]);
+      return { slug: finalSlug, name: trimmed, alreadyExisted: false };
+    },
+    [subjects, setSubjects, user, requireAuth]
+  );
+
   const createNote = useCallback(
     async (input: CreateNoteInput) => {
       if (!user) {
@@ -848,6 +932,7 @@ function LocalPreviewBridge({ children }: { children: React.ReactNode }) {
     toggleBookmark,
     incrementDownload,
     addComment,
+    createSubject,
     createNote,
     submitReport,
   };

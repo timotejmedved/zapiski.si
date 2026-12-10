@@ -9,11 +9,8 @@ export function Footer() {
           <div className="md:col-span-2">
             <Logo />
             <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-600">
-              Odprta slovenska knjižnica zapiskov, povzetkov in starih izpitov za
-              dijake ter študente. 100 % brezplačno in brez oglasov.
-            </p>
-            <p className="mt-4 font-mono text-xs text-stone-400">
-              © 2026 Zapiski.si · Zgrajeno za slovenske dijake in študente
+              Knjižnica zapiskov, povzetkov in starih izpitov za
+              dijake ter študente.
             </p>
           </div>
 
@@ -93,6 +90,20 @@ export function Footer() {
               </li>
             </ul>
           </div>
+        </div>
+
+        <div className="mt-10 border-t border-stone-200/80 pt-6 font-mono text-xs text-stone-400">
+          <p>
+            © 2026 Zapiski.si ·{" "}
+            <a
+              href="https://deltok.si"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-blue-700 hover:underline"
+            >
+              Deltok Technologies / DELTOK TECHNOLOGIES d.o.o.
+            </a>
+          </p>
         </div>
       </div>
     </footer>

@@ -13,6 +13,7 @@ import type * as forum from "../forum.js";
 import type * as games from "../games.js";
 import type * as institutions from "../institutions.js";
 import type * as notes from "../notes.js";
+import type * as programs from "../programs.js";
 import type * as reports from "../reports.js";
 import type * as seed from "../seed.js";
 import type * as subjects from "../subjects.js";
@@ -30,6 +31,7 @@ declare const fullApi: ApiFromModules<{
   games: typeof games;
   institutions: typeof institutions;
   notes: typeof notes;
+  programs: typeof programs;
   reports: typeof reports;
   seed: typeof seed;
   subjects: typeof subjects;

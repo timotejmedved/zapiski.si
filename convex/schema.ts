@@ -86,15 +86,34 @@ export default defineSchema({
       filterFields: ["type", "region"],
     }),
 
+  programs: defineTable({
+    slug: v.string(),
+    name: v.string(),
+    level: educationLevelValidator,
+    institutionSlug: v.string(),
+    degreeType: v.optional(v.string()),
+    durationYears: v.optional(v.number()),
+    subjectSlugs: v.optional(v.array(v.string())),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_institution", ["institutionSlug"])
+    .index("by_level", ["level"])
+    .searchIndex("search_name", {
+      searchField: "name",
+      filterFields: ["level", "institutionSlug"],
+    }),
+
   subjects: defineTable({
     slug: v.string(),
     name: v.string(),
     level: educationLevelValidator,
     institutionSlug: v.optional(v.string()),
+    category: v.optional(v.string()),
   })
     .index("by_slug", ["slug"])
     .index("by_level", ["level"])
-    .index("by_institution", ["institutionSlug"]),
+    .index("by_institution", ["institutionSlug"])
+    .index("by_category", ["category"]),
 
   notes: defineTable({
     slug: v.string(),

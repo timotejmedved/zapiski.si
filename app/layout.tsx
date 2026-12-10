@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | Zapiski.si",
   },
   description:
-    "Odprta slovenska knjižnica zapiskov, povzetkov, starih izpitov in maturitetnih gradiv za srednje šole in fakultete. 100 % brezplačno in brez oglasov.",
+    "Knjižnica zapiskov, povzetkov, starih izpitov in maturitetnih gradiv za srednje šole in fakultete.",
   keywords: [
     "zapiski",
     "študentski zapiski",

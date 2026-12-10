@@ -1,30 +1,10 @@
 import type { Institution, NoteComment, NoteItem, Subject } from "./types";
 import { SLOVENIAN_INSTITUTIONS } from "./slovenian-institutions";
+import { SLOVENIAN_SUBJECTS } from "./slovenian-subjects";
 
 export const SEED_INSTITUTIONS: Institution[] = SLOVENIAN_INSTITUTIONS;
 
-export const SEED_SUBJECTS: Subject[] = [
-  // Srednja šola
-  { id: "sub-mat-ss", slug: "matematika", name: "Matematika", level: "high_school" },
-  { id: "sub-slo-ss", slug: "slovenscina", name: "Slovenščina", level: "high_school" },
-  { id: "sub-ang-ss", slug: "anglescina", name: "Angleščina", level: "high_school" },
-  { id: "sub-fiz-ss", slug: "fizika", name: "Fizika", level: "high_school" },
-  { id: "sub-kem-ss", slug: "kemija", name: "Kemija", level: "high_school" },
-  { id: "sub-bio-ss", slug: "biologija", name: "Biologija", level: "high_school" },
-  { id: "sub-zgo-ss", slug: "zgodovina", name: "Zgodovina", level: "high_school" },
-  { id: "sub-geo-ss", slug: "geografija", name: "Geografija", level: "high_school" },
-  { id: "sub-inf-ss", slug: "informatika", name: "Informatika", level: "high_school" },
-  // Fakulteta
-  { id: "sub-p1", slug: "programiranje-1", name: "Programiranje 1", level: "university", institutionSlug: "ul-fri" },
-  { id: "sub-aps1", slug: "algoritmi-in-podatkovne-strukture-1", name: "Algoritmi in podatkovne strukture 1", level: "university", institutionSlug: "ul-fri" },
-  { id: "sub-ds", slug: "diskretne-strukture", name: "Diskretne strukture", level: "university", institutionSlug: "ul-fri" },
-  { id: "sub-mikro", slug: "mikroekonomija-1", name: "Mikroekonomija 1", level: "university", institutionSlug: "ul-ef" },
-  { id: "sub-racunovodstvo", slug: "osnove-racunovodstva", name: "Osnove računovodstva", level: "university", institutionSlug: "ul-ef" },
-  { id: "sub-rimsko", slug: "rimsko-pravo", name: "Rimsko pravo", level: "university", institutionSlug: "ul-pf" },
-  { id: "sub-anatomija", slug: "anatomija", name: "Anatomija", level: "university", institutionSlug: "ul-mf" },
-  { id: "sub-analiza1", slug: "analiza-1", name: "Analiza 1", level: "university", institutionSlug: "ul-fmf" },
-  { id: "sub-oe", slug: "osnove-elektrotehnike", name: "Osnove elektrotehnike", level: "university", institutionSlug: "ul-fe" },
-];
+export const SEED_SUBJECTS: Subject[] = SLOVENIAN_SUBJECTS;
 
 const DAY = 1000 * 60 * 60 * 24;
 const BASE_TIMESTAMP = Date.UTC(2026, 11, 8, 12, 0, 0);
