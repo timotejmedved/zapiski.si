@@ -258,7 +258,7 @@ export function ScoreboardPanel({
                 key={tab.key}
                 type="button"
                 onClick={() => onSelectTab(tab.key)}
-                className={`cursor-pointer rounded-lg px-2 py-1.5 text-xs font-semibold transition-all ${
+                className={`min-h-[34px] cursor-pointer truncate rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-all sm:min-h-0 sm:px-2 sm:text-xs ${
                   active
                     ? "bg-white text-slate-900 shadow-2xs"
                     : "text-stone-600 hover:text-slate-900"

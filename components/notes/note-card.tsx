@@ -28,7 +28,7 @@ export function NoteCard({ note }: NoteCardProps) {
   const isBookmarked = bookmarkedNoteIds.has(note.id);
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 transition-all hover:border-blue-300 hover:shadow-sm">
+    <article className="group flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-4 transition-all hover:border-blue-300 hover:shadow-sm sm:p-5">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -74,16 +74,18 @@ export function NoteCard({ note }: NoteCardProps) {
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3.5">
-        <div className="flex items-center gap-2 text-xs text-stone-500">
-          <span className="font-medium text-stone-700">{note.authorName}</span>
-          <span>·</span>
-          <span>{formatRelativeDate(note.createdAt)}</span>
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone-100 pt-3.5">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs text-stone-500">
+          <span className="truncate font-medium text-stone-700">
+            {note.authorName}
+          </span>
+          <span className="shrink-0">·</span>
+          <span className="shrink-0">{formatRelativeDate(note.createdAt)}</span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <span
-            className="inline-flex items-center gap-1 px-1.5 text-xs text-stone-500"
+            className="inline-flex items-center gap-1 px-1 text-xs text-stone-500"
             title="Število prenosov"
           >
             <Download className="h-3.5 w-3.5" />
@@ -93,7 +95,7 @@ export function NoteCard({ note }: NoteCardProps) {
             type="button"
             onClick={() => void toggleVote(note.id)}
             aria-label="Pomagalo mi je"
-            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors sm:min-h-0 sm:px-2 ${
               isVoted
                 ? "border-blue-200 bg-blue-50 text-blue-700"
                 : "border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-slate-900"
@@ -106,7 +108,7 @@ export function NoteCard({ note }: NoteCardProps) {
             type="button"
             onClick={() => void toggleBookmark(note.id)}
             aria-label="Shrani zapisek"
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
+            className={`inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg border transition-colors sm:h-7 sm:w-7 ${
               isBookmarked
                 ? "border-amber-200 bg-amber-50 text-amber-700"
                 : "border-stone-200 bg-white text-stone-500 hover:border-stone-300 hover:text-slate-900"

@@ -9,9 +9,11 @@
  */
 
 import type * as comments from "../comments.js";
+import type * as feedback from "../feedback.js";
 import type * as forum from "../forum.js";
 import type * as games from "../games.js";
 import type * as institutions from "../institutions.js";
+import type * as newsletter from "../newsletter.js";
 import type * as notes from "../notes.js";
 import type * as programs from "../programs.js";
 import type * as reports from "../reports.js";
@@ -27,9 +29,11 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   comments: typeof comments;
+  feedback: typeof feedback;
   forum: typeof forum;
   games: typeof games;
   institutions: typeof institutions;
+  newsletter: typeof newsletter;
   notes: typeof notes;
   programs: typeof programs;
   reports: typeof reports;

@@ -191,21 +191,21 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
             <div
               className={`h-24 bg-gradient-to-r ${communityAccent.banner} sm:h-28`}
             />
-            <div className="px-5 pb-5">
-              <div className="-mt-7 flex flex-wrap items-end justify-between gap-4">
-                <div className="flex items-end gap-3.5">
-                  <div className="rounded-2xl border-4 border-white bg-white shadow-xs">
+            <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+              <div className="-mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
+                <div className="flex items-end gap-3">
+                  <div className="shrink-0 rounded-2xl border-4 border-white bg-white shadow-xs">
                     <CommunityIcon
                       icon={activeCommunity.icon}
                       accentColor={activeCommunity.accentColor}
                       size="lg"
                     />
                   </div>
-                  <div className="pb-0.5">
-                    <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                  <div className="min-w-0 pb-0.5">
+                    <h1 className="truncate text-lg font-extrabold tracking-tight text-slate-900 sm:text-2xl">
                       z/{activeCommunity.slug}
                     </h1>
-                    <p className="text-xs font-medium text-stone-500">
+                    <p className="truncate text-xs font-medium text-stone-500">
                       {activeCommunity.name} ·{" "}
                       {activeCommunity.membersCount.toLocaleString("sl-SI")}{" "}
                       članov
@@ -213,10 +213,10 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                   <Link
                     href={`/forum/nova?z=${activeCommunity.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 sm:text-sm"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 sm:min-h-0 sm:text-sm"
                   >
                     <Plus className="h-4 w-4" />
                     Ustvari objavo
@@ -224,7 +224,7 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
                   <button
                     type="button"
                     onClick={() => void toggleMembership(activeCommunity.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    className={`inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors sm:min-h-0 sm:text-sm ${
                       isJoined
                         ? "border-stone-200 bg-stone-100 text-slate-800 hover:bg-stone-200/70"
                         : "border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
@@ -265,11 +265,11 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
                   : "/forum/nova"
               )
             }
-            className="flex-1 cursor-pointer rounded-xl border border-stone-200 bg-stone-50/80 px-4 py-2.5 text-left text-sm text-stone-500 transition-colors hover:border-blue-300 hover:bg-white"
+            className="min-w-0 flex-1 cursor-pointer truncate rounded-xl border border-stone-200 bg-stone-50/80 px-3.5 py-2.5 text-left text-sm text-stone-500 transition-colors hover:border-blue-300 hover:bg-white sm:px-4"
           >
             {activeCommunity
               ? `Ustvari objavo v z/${activeCommunity.slug}...`
-              : "Postavi vprašanje, deli nasvet ali poišči zapiske..."}
+              : "Postavi vprašanje ali deli nasvet..."}
           </button>
           <Link
             href={
@@ -288,7 +288,7 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
         <div className="space-y-3 rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             {/* Sort Pills (Hot / New / Top / Discussed) */}
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="-mx-3.5 flex flex-nowrap items-center gap-1 overflow-x-auto px-3.5 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {(
                 [
                   { id: "hot", label: "Vroče", icon: Flame },
@@ -308,7 +308,7 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
                     key={item.id}
                     type="button"
                     onClick={() => setSort(item.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                       active
                         ? "bg-slate-900 text-white"
                         : "text-stone-600 hover:bg-stone-100 hover:text-slate-900"
@@ -327,7 +327,7 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
                     setTopRange(e.target.value as ForumTopRange)
                   }
                   aria-label="Časovni razpon"
-                  className="ml-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500"
+                  className="ml-1 shrink-0 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500"
                 >
                   <option value="day">Danes</option>
                   <option value="week">Ta teden</option>
@@ -341,11 +341,12 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Išči po forumu..."
-                className="w-full rounded-xl border border-stone-200 bg-stone-50/70 py-1.5 pl-9 pr-8 text-xs text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white"
+                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50/70 pl-9 pr-8 text-xs text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white sm:h-auto sm:py-1.5"
               />
               {searchQuery && (
                 <button
@@ -360,12 +361,12 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
             </div>
           </div>
 
-          {/* Flair Filter Chips */}
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-stone-100 pt-2.5">
+          {/* Flair Filter Chips (single horizontal scroller on mobile) */}
+          <div className="-mx-3.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-stone-100 px-3.5 pt-2.5 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             <button
               type="button"
               onClick={() => setSelectedFlair("all")}
-              className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+              className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:py-1 ${
                 selectedFlair === "all"
                   ? "bg-blue-700 text-white"
                   : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
@@ -380,7 +381,7 @@ export function ForumFeedView({ communitySlug }: ForumFeedViewProps) {
                 onClick={() =>
                   setSelectedFlair(selectedFlair === flair ? "all" : flair)
                 }
-                className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:py-1 ${
                   selectedFlair === flair
                     ? "bg-blue-700 text-white"
                     : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"

@@ -51,6 +51,27 @@ export const gameDifficultyValidator = v.union(
   v.literal("hard")
 );
 
+export const newsletterStatusValidator = v.union(
+  v.literal("subscribed"),
+  v.literal("unsubscribed")
+);
+
+export const feedbackCategoryValidator = v.union(
+  v.literal("idea"),
+  v.literal("bug"),
+  v.literal("content"),
+  v.literal("collaboration"),
+  v.literal("other")
+);
+
+export const feedbackStatusValidator = v.union(
+  v.literal("open"),
+  v.literal("reviewed"),
+  v.literal("planned"),
+  v.literal("done"),
+  v.literal("dismissed")
+);
+
 export default defineSchema({
   users: defineTable({
     username: v.string(),
@@ -329,4 +350,28 @@ export default defineSchema({
     ])
     .index("by_game_daily_score", ["gameSlug", "dailyKey", "score"])
     .index("by_user_created", ["userId", "createdAt"]),
+
+  newsletterSubscribers: defineTable({
+    email: v.string(),
+    status: newsletterStatusValidator,
+    level: v.optional(educationLevelValidator),
+    source: v.string(),
+    userId: v.optional(v.string()),
+    subscribedAt: v.number(),
+    unsubscribedAt: v.optional(v.number()),
+    updatedAt: v.number(),
+  })
+    .index("by_email", ["email"])
+    .index("by_status_and_subscribedAt", ["status", "subscribedAt"]),
+
+  feedback: defineTable({
+    category: feedbackCategoryValidator,
+    message: v.string(),
+    email: v.optional(v.string()),
+    name: v.optional(v.string()),
+    pagePath: v.optional(v.string()),
+    userId: v.optional(v.string()),
+    status: feedbackStatusValidator,
+    createdAt: v.number(),
+  }).index("by_status_and_createdAt", ["status", "createdAt"]),
 });

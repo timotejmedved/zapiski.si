@@ -207,7 +207,7 @@ export function NoteDetailView({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       {/* Breadcrumb */}
       <nav
         aria-label="Drobtinice"
@@ -239,10 +239,10 @@ export function NoteDetailView({ slug }: { slug: string }) {
         </Link>
       </nav>
 
-      <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="mt-4 grid grid-cols-1 gap-6 sm:mt-5 sm:gap-8 lg:grid-cols-12">
         {/* Main Column */}
-        <div className="lg:col-span-8">
-          <div className="rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8">
+        <div className="min-w-0 lg:col-span-8">
+          <div className="rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold ${
@@ -272,11 +272,11 @@ export function NoteDetailView({ slug }: { slug: string }) {
             </p>
 
             {/* Action Bar */}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-y border-stone-100 py-4">
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-y border-stone-100 py-4 sm:mt-6 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => void handleDownload()}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 sm:min-h-0 sm:w-auto"
               >
                 <Download className="h-4 w-4" />
                 Prenesi gradivo
@@ -285,20 +285,22 @@ export function NoteDetailView({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={() => void toggleVote(note.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors sm:min-h-0 sm:flex-initial sm:px-3.5 sm:py-2.5 sm:text-sm ${
                   isVoted
                     ? "border-blue-200 bg-blue-50 text-blue-700"
                     : "border-stone-200 bg-white text-slate-700 hover:bg-stone-50"
                 }`}
               >
-                <ArrowUp className="h-4 w-4" />
-                Pomagalo mi je ({note.upvotesCount})
+                <ArrowUp className="h-4 w-4 shrink-0" />
+                <span className="truncate">
+                  Pomagalo mi je ({note.upvotesCount})
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void toggleBookmark(note.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors sm:min-h-0 sm:px-3.5 sm:py-2.5 sm:text-sm ${
                   isBookmarked
                     ? "border-amber-200 bg-amber-50 text-amber-800"
                     : "border-stone-200 bg-white text-slate-700 hover:bg-stone-50"
@@ -314,7 +316,7 @@ export function NoteDetailView({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-slate-900"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-50 hover:text-slate-900 sm:min-h-0 sm:py-2.5 sm:text-sm"
               >
                 {copied ? (
                   <>
@@ -335,7 +337,7 @@ export function NoteDetailView({ slug }: { slug: string }) {
                   setReportSubmitted(false);
                   setReportOpen(true);
                 }}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium text-stone-500 hover:bg-rose-50 hover:text-rose-700"
+                className="ml-auto inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium text-stone-500 hover:bg-rose-50 hover:text-rose-700 sm:min-h-0"
               >
                 <Flag className="h-3.5 w-3.5" />
                 Prijavi
@@ -345,13 +347,15 @@ export function NoteDetailView({ slug }: { slug: string }) {
             {/* Embedded File Viewer when real file is attached */}
             {note.fileUrl && note.fileType === "pdf" && (
               <div className="mt-6 overflow-hidden rounded-xl border border-stone-200">
-                <div className="flex items-center justify-between border-b border-stone-200 bg-stone-50 px-4 py-2 text-xs text-stone-600">
-                  <span className="font-mono">{note.fileName}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs text-stone-600 sm:px-4 sm:py-2">
+                  <span className="min-w-0 truncate font-mono">
+                    {note.fileName}
+                  </span>
                   <a
                     href={note.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1 font-semibold text-blue-700 hover:underline"
                   >
                     Odpri v novem zavihku
                     <ExternalLink className="h-3 w-3" />
@@ -360,8 +364,19 @@ export function NoteDetailView({ slug }: { slug: string }) {
                 <iframe
                   src={note.fileUrl}
                   title={note.title}
-                  className="h-[540px] w-full bg-white"
+                  className="h-[380px] w-full bg-white sm:h-[540px]"
                 />
+                <div className="flex items-center justify-between gap-2 border-t border-stone-200 bg-stone-50/80 px-3.5 py-2 text-[11px] text-stone-500 sm:hidden">
+                  <span>Za najboljši ogled PDF-ja na telefonu:</span>
+                  <a
+                    href={note.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 font-semibold text-blue-700 underline"
+                  >
+                    Celozaslonski PDF
+                  </a>
+                </div>
               </div>
             )}
 
@@ -378,16 +393,16 @@ export function NoteDetailView({ slug }: { slug: string }) {
 
             {/* Structured Study Preview */}
             <div className="mt-6">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-500">
                   <FileText className="h-4 w-4 text-blue-700" />
                   Predogled vsebine zapiska
                 </h2>
-                <span className="font-mono text-xs text-stone-400">
+                <span className="max-w-full truncate font-mono text-xs text-stone-400">
                   {note.fileName}
                 </span>
               </div>
-              <div className="rounded-xl border border-stone-200/80 bg-[#FAF9F6] p-5 sm:p-7">
+              <div className="rounded-xl border border-stone-200/80 bg-[#FAF9F6] p-4 sm:p-7">
                 {note.previewMarkdown ? (
                   <MarkdownPreview content={note.previewMarkdown} />
                 ) : (
@@ -400,7 +415,7 @@ export function NoteDetailView({ slug }: { slug: string }) {
           </div>
 
           {/* Comments Section */}
-          <section className="mt-6 rounded-2xl border border-stone-200/90 bg-white p-6 sm:p-8">
+          <section className="mt-6 rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-8">
             <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
               <MessageSquare className="h-5 w-5 text-stone-500" />
               Komentarji in dopolnitve ({comments.length})
@@ -414,7 +429,7 @@ export function NoteDetailView({ slug }: { slug: string }) {
                 placeholder="Dodaj vprašanje, popravek ali zahvalo avtorju..."
                 className="w-full rounded-xl border border-stone-200 bg-[#FAF9F6] p-3.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
               />
-              <div className="mt-2.5 flex items-center justify-between">
+              <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-xs text-stone-500">
                   Objavljaš kot{" "}
                   <strong className="text-slate-700">
@@ -424,7 +439,7 @@ export function NoteDetailView({ slug }: { slug: string }) {
                 <button
                   type="submit"
                   disabled={commentSending || commentBody.trim().length < 2}
-                  className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-40"
+                  className="min-h-[42px] w-full rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-40 sm:min-h-0 sm:w-auto"
                 >
                   Objavi komentar
                 </button>
@@ -545,11 +560,11 @@ export function NoteDetailView({ slug }: { slug: string }) {
       {/* Report Modal */}
       {reportOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-stone-200 bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-xl sm:rounded-2xl sm:p-6 sm:pb-6">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">
                 Prijava napake ali kršitve

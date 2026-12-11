@@ -124,7 +124,7 @@ export function ForumPostCard({
         {/* Title & Flairs */}
         <div className="mt-1.5">
           <Link href={`/forum/objava/${post.slug}`} className="block">
-            <h3 className="text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-700 sm:text-[17px]">
+            <h3 className="break-words text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-blue-700 sm:text-[17px]">
               {post.title}
             </h3>
           </Link>
@@ -210,31 +210,33 @@ export function ForumPostCard({
               userVote={userVote}
               onVote={(val) => void votePost(post.id, val)}
               orientation="horizontal"
-              size="sm"
+              size="md"
             />
           </div>
 
           <Link
             href={`/forum/objava/${post.slug}#komentarji`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-stone-100/80 px-3 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/80"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-stone-100/80 px-3 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/80 sm:h-8"
           >
             <MessageSquare className="h-3.5 w-3.5" />
             <span>
               {post.commentsCount}{" "}
-              {post.commentsCount === 1
-                ? "komentar"
-                : post.commentsCount === 2
-                  ? "komentarja"
-                  : post.commentsCount === 3 || post.commentsCount === 4
-                    ? "komentarji"
-                    : "komentarjev"}
+              <span className="hidden sm:inline">
+                {post.commentsCount === 1
+                  ? "komentar"
+                  : post.commentsCount === 2
+                    ? "komentarja"
+                    : post.commentsCount === 3 || post.commentsCount === 4
+                      ? "komentarji"
+                      : "komentarjev"}
+              </span>
             </span>
           </Link>
 
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-stone-100/80 px-3 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/80"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-stone-100/80 px-3 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200/80 sm:h-8"
           >
             {copied ? (
               <>
@@ -252,9 +254,9 @@ export function ForumPostCard({
           <button
             type="button"
             onClick={() => void toggleSavePost(post.id)}
-            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+            className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors sm:h-8 ${
               isSaved
-                ? "bg-amber-50 text-amber-800 border border-amber-200/80"
+                ? "border border-amber-200/80 bg-amber-50 text-amber-800"
                 : "bg-stone-100/80 text-stone-700 hover:bg-stone-200/80"
             }`}
           >
@@ -273,7 +275,7 @@ export function ForumPostCard({
                   void deletePost(post.id);
                 }
               }}
-              className="ml-auto inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+              className="ml-auto inline-flex h-9 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-stone-400 transition-colors hover:bg-rose-50 hover:text-rose-600 sm:h-8"
               title="Izbriši objavo"
             >
               <Trash2 className="h-3.5 w-3.5" />

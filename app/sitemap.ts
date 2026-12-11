@@ -1,61 +1,126 @@
 import type { MetadataRoute } from "next";
-import { SEED_INSTITUTIONS, SEED_NOTES } from "@/lib/seed-data";
-import { SEED_FORUM_COMMUNITIES, SEED_FORUM_POSTS } from "@/lib/forum-seed";
+import { cacheLife } from "next/cache";
 import { AVAILABLE_LESSONS } from "@/lib/learning";
+import { SITE_URL } from "@/lib/seo";
+import { getSitemapDynamicData } from "@/lib/seo-data";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://zapiski.si";
-  const staticRoutes = [
-    "",
-    "/gradiva",
-    "/ustanove",
-    "/forum",
-    "/ucenje",
-    "/igre",
-    "/nalozi",
-    "/pogoji",
-    "/zasebnost",
-    "/prijava-krsitve",
-  ].map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: path === "" ? 1 : 0.8,
-  }));
+const STATIC_CONTENT_LAST_MODIFIED = new Date("2026-12-08T12:00:00.000Z");
 
-  const institutionRoutes = SEED_INSTITUTIONS.map((inst) => ({
-    url: `${baseUrl}/ustanove/${inst.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("hours");
 
-  const noteRoutes = SEED_NOTES.map((note) => ({
-    url: `${baseUrl}/gradiva/${note.slug}`,
-    lastModified: new Date(note.createdAt),
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
-  }));
+  const { institutions, notes, forumCommunities, forumPosts } =
+    await getSitemapDynamicData();
 
-  const forumCommunityRoutes = SEED_FORUM_COMMUNITIES.map((c) => ({
-    url: `${baseUrl}/forum/z/${c.slug}`,
-    lastModified: new Date(c.createdAt),
-    changeFrequency: "daily" as const,
+  const latestContentDate = new Date(
+    Math.max(
+      STATIC_CONTENT_LAST_MODIFIED.getTime(),
+      ...notes.map((n) => n.createdAt),
+      ...forumPosts.map((p) => p.createdAt)
+    )
+  );
+
+  const staticRoutes: MetadataRoute.Sitemap = [
+    {
+      url: SITE_URL,
+      lastModified: latestContentDate,
+      changeFrequency: "daily",
+      priority: 1,
+    },
+    {
+      url: `${SITE_URL}/gradiva`,
+      lastModified: latestContentDate,
+      changeFrequency: "daily",
+      priority: 0.95,
+    },
+    {
+      url: `${SITE_URL}/ustanove`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/forum`,
+      lastModified: latestContentDate,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/ucenje`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/igre`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/pogoji`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/zasebnost`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/piskotki`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/prijava-krsitve`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+  ];
+
+  const learningRoutes: MetadataRoute.Sitemap = AVAILABLE_LESSONS.map(
+    (lesson) => ({
+      url: `${SITE_URL}/ucenje/${lesson.slug}`,
+      lastModified: STATIC_CONTENT_LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    })
+  );
+
+  const institutionRoutes: MetadataRoute.Sitemap = institutions.map((inst) => ({
+    url: `${SITE_URL}/ustanove/${inst.slug}`,
+    lastModified: STATIC_CONTENT_LAST_MODIFIED,
+    changeFrequency: "weekly",
     priority: 0.75,
   }));
 
-  const forumPostRoutes = SEED_FORUM_POSTS.map((post) => ({
-    url: `${baseUrl}/forum/objava/${post.slug}`,
-    lastModified: new Date(post.createdAt),
-    changeFrequency: "weekly" as const,
-    priority: 0.65,
+  const noteRoutes: MetadataRoute.Sitemap = notes.map((note) => ({
+    url: `${SITE_URL}/gradiva/${note.slug}`,
+    lastModified: new Date(note.createdAt),
+    changeFrequency: "monthly",
+    priority: 0.8,
   }));
 
-  const learningRoutes = AVAILABLE_LESSONS.map((lesson) => ({
-    url: `${baseUrl}/ucenje/${lesson.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
+  const forumCommunityRoutes: MetadataRoute.Sitemap = forumCommunities.map(
+    (c) => ({
+      url: `${SITE_URL}/forum/z/${c.slug}`,
+      lastModified: new Date(c.createdAt),
+      changeFrequency: "daily",
+      priority: 0.8,
+    })
+  );
+
+  const forumPostRoutes: MetadataRoute.Sitemap = forumPosts.map((post) => ({
+    url: `${SITE_URL}/forum/objava/${post.slug}`,
+    lastModified: new Date(post.createdAt),
+    changeFrequency: "weekly",
+    priority: 0.7,
   }));
 
   return [

@@ -8,6 +8,12 @@ import { QuadraticLesson } from "@/components/learning/quadratic-lesson";
 import { ProbabilityLesson } from "@/components/learning/probability-lesson";
 import { TrigLesson } from "@/components/learning/trig-lesson";
 import { BinaryLesson } from "@/components/learning/binary-lesson";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  buildBreadcrumbJsonLd,
+  buildLessonJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
 
 export function generateStaticParams() {
   return AVAILABLE_LESSONS.map((lesson) => ({ slug: lesson.slug }));
@@ -21,12 +27,28 @@ export async function generateMetadata({
   const { slug } = await params;
   const lesson = getLessonBySlug(slug);
   if (!lesson || !lesson.available) {
-    return { title: "Lekcija ni najdena" };
+    return buildPageMetadata({
+      title: "Lekcija ni najdena",
+      description:
+        "Iskana interaktivna lekcija ne obstaja. Oglej si vse brezplačne lekcije na Zapiski.si.",
+      path: `/ucenje/${slug}`,
+      noIndex: true,
+      hasOwnOgImage: true,
+    });
   }
-  return {
+  return buildPageMetadata({
     title: `${lesson.title} — Interaktivno učenje`,
-    description: lesson.description,
-  };
+    description: `${lesson.description} (${lesson.categoryLabel}, ${lesson.difficultyLabel}, ~${lesson.estimatedMinutes} min).`,
+    path: `/ucenje/${lesson.slug}`,
+    keywords: [
+      lesson.title,
+      lesson.categoryLabel,
+      "interaktivno učenje",
+      "matura",
+      ...lesson.tags,
+    ],
+    hasOwnOgImage: true,
+  });
 }
 
 async function LessonContent({
@@ -35,23 +57,49 @@ async function LessonContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const lesson = getLessonBySlug(slug);
 
+  let view: React.ReactNode;
   switch (slug) {
     case "pitagorov-izrek":
-      return <PythagoreanLesson />;
+      view = <PythagoreanLesson />;
+      break;
     case "vennovi-diagrami":
-      return <VennLesson />;
+      view = <VennLesson />;
+      break;
     case "kvadratna-funkcija":
-      return <QuadraticLesson />;
+      view = <QuadraticLesson />;
+      break;
     case "verjetnost-in-drevesa":
-      return <ProbabilityLesson />;
+      view = <ProbabilityLesson />;
+      break;
     case "trigonometricni-krog":
-      return <TrigLesson />;
+      view = <TrigLesson />;
+      break;
     case "binarna-stevila":
-      return <BinaryLesson />;
+      view = <BinaryLesson />;
+      break;
     default:
       notFound();
   }
+
+  return (
+    <>
+      {lesson ? (
+        <JsonLd
+          data={[
+            buildLessonJsonLd(lesson),
+            buildBreadcrumbJsonLd([
+              { name: "Domov", path: "/" },
+              { name: "Interaktivno učenje", path: "/ucenje" },
+              { name: lesson.title, path: `/ucenje/${lesson.slug}` },
+            ]),
+          ]}
+        />
+      ) : null}
+      {view}
+    </>
+  );
 }
 
 export default function LessonPage({

@@ -23,6 +23,7 @@ import {
 import { useZapiski } from "@/components/providers/zapiski-provider";
 import { useForum } from "@/components/providers/forum-provider";
 import { NoteCard } from "@/components/notes/note-card";
+import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 import { SloveniaMap } from "@/components/institutions/slovenia-map";
 import { FORUM_FLAIR_LABELS, FORUM_FLAIR_STYLES } from "@/lib/forum-constants";
 import type { EducationLevel } from "@/lib/types";
@@ -90,44 +91,50 @@ export function HomeView() {
     <div>
       {/* Hero Section */}
       <section className="bg-paper-grid border-b border-stone-200/80">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-20 sm:pt-20">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-700 shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              100 % brezplačno · Brez oglasov · Za srednje šole in fakultete
+            <div className="inline-flex max-w-full items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-semibold leading-snug text-stone-700 shadow-2xs sm:rounded-full sm:px-3.5 sm:text-xs">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+              <span>
+                100 % brezplačno · Za srednje šole in fakultete
+              </span>
             </div>
 
-            <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.1]">
+            <h1 className="mt-5 text-[28px] font-extrabold leading-[1.14] tracking-tight text-slate-900 sm:mt-6 sm:text-5xl sm:leading-[1.1]">
               Dobri zapiski na enem mestu.{" "}
               <span className="text-blue-700">Najdi jih v sekundah.</span>
             </h1>
 
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg">
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-stone-600 sm:mt-4 sm:text-lg">
               Preverjeni zapiski, povzetki za maturo in rešeni stari izpiti, ki
-              jih delijo slovenski dijaki in študenti. Brez registracijskih
-              zidov.
+              jih delijo slovenski dijaki in študenti.
             </p>
 
             {/* Level Switcher */}
-            <div className="mt-8 inline-flex rounded-xl border border-stone-200 bg-white p-1 shadow-2xs">
+            <div className="mx-auto mt-6 flex w-full max-w-md rounded-xl border border-stone-200 bg-white p-1 shadow-2xs sm:mt-8 sm:inline-flex sm:w-auto sm:max-w-none">
               {(
                 [
-                  { id: "all", label: "Vse stopnje" },
-                  { id: "high_school", label: "Srednja šola & Matura" },
-                  { id: "university", label: "Fakulteta" },
+                  { id: "all", label: "Vse stopnje", shortLabel: "Vse" },
+                  {
+                    id: "high_school",
+                    label: "Srednja šola & Matura",
+                    shortLabel: "Srednja šola",
+                  },
+                  { id: "university", label: "Fakulteta", shortLabel: "Fakulteta" },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setSelectedLevel(tab.id)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`flex-1 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors sm:flex-initial sm:px-3.5 sm:py-1.5 sm:text-sm ${
                     selectedLevel === tab.id
                       ? "bg-slate-900 text-white"
                       : "text-stone-600 hover:text-slate-900"
                   }`}
                 >
-                  {tab.label}
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -135,37 +142,38 @@ export function HomeView() {
             {/* Instant Search Bar */}
             <form
               onSubmit={handleSearchSubmit}
-              className="mx-auto mt-4 flex max-w-2xl flex-col gap-2 sm:flex-row"
+              className="mx-auto mt-3.5 flex max-w-2xl flex-col gap-2 sm:mt-4 sm:flex-row"
             >
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400 sm:left-4" />
                 <input
-                  type="text"
+                  type="search"
+                  enterKeyHint="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Išči predmet, šolo ali temo (npr. Matura matematika, UL FRI...)"
-                  className="h-13 w-full rounded-xl border border-stone-300 bg-white pl-11 pr-4 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-stone-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                  placeholder="Išči predmet, šolo ali temo (npr. Matura, UL FRI...)"
+                  className="h-12 w-full rounded-xl border border-stone-300 bg-white pl-10 pr-4 text-base text-slate-900 shadow-xs outline-none transition-all placeholder:text-stone-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100 sm:h-13 sm:pl-11 sm:text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 sm:h-13"
               >
                 Išči gradiva
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
 
-            {/* Quick Search Chips */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <span className="text-xs font-medium text-stone-500">
+            {/* Quick Search Chips (horizontal scroll on mobile, centered wrap on desktop) */}
+            <div className="-mx-4 mt-4 flex flex-nowrap items-center justify-start gap-2 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0">
+              <span className="shrink-0 text-xs font-medium text-stone-500">
                 Priljubljeno:
               </span>
               {QUICK_SEARCHES.map((chip) => (
                 <Link
                   key={chip.label}
                   href={`/gradiva?q=${encodeURIComponent(chip.query)}`}
-                  className="rounded-full border border-stone-200/90 bg-white/90 px-3 py-1 text-xs font-medium text-stone-700 transition-colors hover:border-blue-300 hover:text-blue-700"
+                  className="shrink-0 rounded-full border border-stone-200/90 bg-white/90 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-blue-300 hover:text-blue-700 sm:py-1"
                 >
                   {chip.label}
                 </Link>
@@ -174,28 +182,28 @@ export function HomeView() {
           </div>
 
           {/* Stats Strip */}
-          <div className="mx-auto mt-12 grid max-w-3xl grid-cols-3 divide-x divide-stone-200 rounded-2xl border border-stone-200/90 bg-white/95 py-4 text-center shadow-2xs">
-            <div className="px-3">
-              <div className="font-mono text-xl font-bold text-slate-900 sm:text-2xl">
+          <div className="mx-auto mt-8 grid max-w-3xl grid-cols-3 divide-x divide-stone-200 rounded-2xl border border-stone-200/90 bg-white/95 py-3.5 text-center shadow-2xs sm:mt-12 sm:py-4">
+            <div className="px-2 sm:px-3">
+              <div className="font-mono text-lg font-bold text-slate-900 sm:text-2xl">
                 {notes.length}
               </div>
-              <div className="mt-0.5 text-xs text-stone-500">
+              <div className="mt-0.5 text-[11px] leading-tight text-stone-500 sm:text-xs">
                 objavljenih gradiv
               </div>
             </div>
-            <div className="px-3">
-              <div className="font-mono text-xl font-bold text-slate-900 sm:text-2xl">
+            <div className="px-2 sm:px-3">
+              <div className="font-mono text-lg font-bold text-slate-900 sm:text-2xl">
                 {institutions.length}
               </div>
-              <div className="mt-0.5 text-xs text-stone-500">
+              <div className="mt-0.5 text-[11px] leading-tight text-stone-500 sm:text-xs">
                 šol in fakultet
               </div>
             </div>
-            <div className="px-3">
-              <div className="font-mono text-xl font-bold text-slate-900 sm:text-2xl">
+            <div className="px-2 sm:px-3">
+              <div className="font-mono text-lg font-bold text-slate-900 sm:text-2xl">
                 {totalDownloads.toLocaleString("sl-SI")}
               </div>
-              <div className="mt-0.5 text-xs text-stone-500">
+              <div className="mt-0.5 text-[11px] leading-tight text-stone-500 sm:text-xs">
                 prenosov skupnosti
               </div>
             </div>
@@ -386,21 +394,21 @@ export function HomeView() {
       </section>
 
       {/* Interactive Learning + Geography Game Promos */}
-      <section className="mx-auto max-w-6xl space-y-5 px-4 pt-16 sm:px-6">
+      <section className="mx-auto max-w-6xl space-y-4 px-4 pt-12 sm:space-y-5 sm:px-6 sm:pt-16">
         <Link
           href="/ucenje"
-          className="group flex flex-col items-start justify-between gap-5 rounded-3xl border border-violet-200/80 bg-gradient-to-br from-violet-50/80 via-white to-blue-50/60 p-6 transition-all hover:border-violet-300 hover:shadow-sm sm:flex-row sm:items-center sm:p-8"
+          className="group flex flex-col items-stretch justify-between gap-4 rounded-3xl border border-violet-200/80 bg-gradient-to-br from-violet-50/80 via-white to-blue-50/60 p-5 transition-all hover:border-violet-300 hover:shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-8"
         >
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-700 text-white shadow-xs">
-              <Brain className="h-6 w-6" />
+          <div className="flex items-start gap-3.5 sm:gap-4">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-700 text-white shadow-xs sm:h-12 sm:w-12">
+              <Brain className="h-5 w-5 sm:h-6 sm:w-6" />
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-violet-800">
                 <Sparkles className="h-3 w-3" />
                 Novo · Interaktivno učenje
               </div>
-              <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-violet-700 sm:text-2xl">
+              <h2 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-violet-700 sm:text-2xl">
                 Uči se vizualno: Pitagorov izrek, Vennovi diagrami in več
               </h2>
               <p className="mt-1 max-w-xl text-sm text-stone-600">
@@ -410,7 +418,7 @@ export function HomeView() {
             </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors group-hover:bg-violet-700">
+          <span className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors group-hover:bg-violet-700 sm:w-auto">
             <Sparkles className="h-4 w-4 text-amber-300" />
             Začni učenje
             <ArrowRight className="h-4 w-4" />
@@ -419,18 +427,18 @@ export function HomeView() {
 
         <Link
           href="/igre"
-          className="group flex flex-col items-start justify-between gap-5 rounded-3xl border border-blue-200/80 bg-gradient-to-br from-blue-50/80 via-white to-emerald-50/50 p-6 transition-all hover:border-blue-300 hover:shadow-sm sm:flex-row sm:items-center sm:p-8"
+          className="group flex flex-col items-stretch justify-between gap-4 rounded-3xl border border-blue-200/80 bg-gradient-to-br from-blue-50/80 via-white to-emerald-50/50 p-5 transition-all hover:border-blue-300 hover:shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-8"
         >
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-700 text-white shadow-xs">
-              <Gamepad2 className="h-6 w-6" />
+          <div className="flex items-start gap-3.5 sm:gap-4">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-700 text-white shadow-xs sm:h-12 sm:w-12">
+              <Gamepad2 className="h-5 w-5 sm:h-6 sm:w-6" />
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-blue-800">
                 <MapPin className="h-3 w-3" />
                 Nova igra · Zemljevid Slovenije
               </div>
-              <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-blue-700 sm:text-2xl">
+              <h2 className="mt-2 text-lg font-extrabold tracking-tight text-slate-900 group-hover:text-blue-700 sm:text-2xl">
                 Kje je ta kraj? Preizkusi svoje znanje Slovenije
               </h2>
               <p className="mt-1 max-w-xl text-sm text-stone-600">
@@ -440,7 +448,7 @@ export function HomeView() {
             </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors group-hover:bg-blue-700">
+          <span className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors group-hover:bg-blue-700 sm:w-auto">
             <Trophy className="h-4 w-4 text-amber-300" />
             Igraj zdaj
             <ArrowRight className="h-4 w-4" />
@@ -449,9 +457,9 @@ export function HomeView() {
       </section>
 
       {/* How it works + Community CTA */}
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-        <div className="rounded-3xl border border-stone-200/90 bg-white p-8 sm:p-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
+        <div className="rounded-3xl border border-stone-200/90 bg-white p-5 sm:p-10">
+          <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-3">
             <div className="flex gap-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                 <BookOpen className="h-5 w-5" />
@@ -514,13 +522,21 @@ export function HomeView() {
             </div>
             <Link
               href="/nalozi"
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 sm:w-auto sm:py-2.5"
             >
               <Upload className="h-4 w-4" />
               Naloži prvi zapisek
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* Newsletter Subscription */}
+      <section
+        id="novice"
+        className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16"
+      >
+        <NewsletterForm variant="banner" source="home" />
       </section>
     </div>
   );

@@ -162,24 +162,28 @@ export function SloveniaGameMap({
 
   function handlePointerMove(e: React.PointerEvent<SVGSVGElement>) {
     const down = pointerDownRef.current;
-    if (down && zoom > 1) {
+    if (down) {
       const distPx = Math.hypot(
         e.clientX - down.clientX,
         e.clientY - down.clientY
       );
-      if (distPx > 5) {
+      if (distPx > 6) {
         down.moved = true;
-        setDragging(true);
-        const rect = e.currentTarget.getBoundingClientRect();
-        const scaleX = SLOVENIA_MAP_BOUNDS.width / zoom / rect.width;
-        const scaleY = SLOVENIA_MAP_BOUNDS.height / zoom / rect.height;
-        setPan({
-          x: down.panX + (e.clientX - down.clientX) * scaleX,
-          y: down.panY + (e.clientY - down.clientY) * scaleY,
-        });
-        return;
+        if (zoom > 1) {
+          setDragging(true);
+          const rect = e.currentTarget.getBoundingClientRect();
+          const scaleX = SLOVENIA_MAP_BOUNDS.width / zoom / rect.width;
+          const scaleY = SLOVENIA_MAP_BOUNDS.height / zoom / rect.height;
+          setPan({
+            x: down.panX + (e.clientX - down.clientX) * scaleX,
+            y: down.panY + (e.clientY - down.clientY) * scaleY,
+          });
+          return;
+        }
       }
     }
+
+    if (e.pointerType === "touch") return;
 
     if (phase === "guessing") {
       const pt = clientToSvgPoint(e.clientX, e.clientY);
@@ -209,6 +213,12 @@ export function SloveniaGameMap({
     });
   }
 
+  function handlePointerCancel() {
+    pointerDownRef.current = null;
+    setDragging(false);
+    setHoverPoint(null);
+  }
+
   function handlePointerLeave() {
     pointerDownRef.current = null;
     setDragging(false);
@@ -226,12 +236,12 @@ export function SloveniaGameMap({
   return (
     <div className="relative select-none bg-paper-grid p-2.5 sm:p-4">
       {/* Zoom controls */}
-      <div className="absolute right-3 top-3 z-10 flex flex-col gap-1 rounded-xl border border-stone-200 bg-white/95 p-1 shadow-xs backdrop-blur-xs">
+      <div className="absolute right-2.5 top-2.5 z-10 flex flex-col gap-1 rounded-xl border border-stone-200 bg-white/95 p-1 shadow-xs backdrop-blur-xs sm:right-3 sm:top-3">
         <button
           type="button"
           onClick={handleZoomIn}
           aria-label="Približaj zemljevid"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 sm:h-8 sm:w-8"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -240,7 +250,7 @@ export function SloveniaGameMap({
           onClick={handleZoomOut}
           disabled={zoom <= 1}
           aria-label="Oddalji zemljevid"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -250,7 +260,7 @@ export function SloveniaGameMap({
             onClick={handleResetView}
             aria-label="Ponastavi pogled"
             title="Ponastavi pogled"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 sm:h-8 sm:w-8"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -280,8 +290,11 @@ export function SloveniaGameMap({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         onPointerLeave={handlePointerLeave}
-        className={`w-full max-h-[520px] touch-none ${
+        className={`w-full max-h-[520px] ${
+          zoom > 1 ? "touch-none" : "touch-pan-y"
+        } ${
           dragging
             ? "cursor-grabbing"
             : phase === "guessing"

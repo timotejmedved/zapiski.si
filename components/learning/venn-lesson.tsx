@@ -175,6 +175,7 @@ function InteractiveVenn2({
           disabled || !onToggleRegion ? "cursor-default" : "cursor-pointer"
         }`}
         onPointerMove={(e) => {
+          if (e.pointerType === "touch") return;
           if (disabled || !onToggleRegion || !svgRef.current) return;
           setHovered(hitTestVenn2(svgRef.current, e.clientX, e.clientY));
         }}
@@ -442,6 +443,7 @@ function InteractiveVenn3({
           disabled || !onToggleRegion ? "cursor-default" : "cursor-pointer"
         }`}
         onPointerMove={(e) => {
+          if (e.pointerType === "touch") return;
           if (disabled || !onToggleRegion || !svgRef.current) return;
           setHovered(hitTestVenn3(svgRef.current, e.clientX, e.clientY));
         }}

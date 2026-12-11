@@ -84,29 +84,31 @@ export function AccountView() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-6 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-4">
-          <UserButton />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-extrabold text-slate-900">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-4 sm:flex-row sm:items-center sm:p-6">
+        <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+          <div className="shrink-0">
+            <UserButton />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-lg font-extrabold text-slate-900 sm:text-xl">
                 {user.displayName}
               </h1>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+              <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                 {user.plan === "pro" ? "Pro" : "Brezplačen račun"}
               </span>
             </div>
-            <p className="text-sm text-stone-500">
+            <p className="mt-0.5 truncate text-xs text-stone-500 sm:text-sm">
               {user.email} · @{user.username}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
           <Link
             href="/nalozi"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800 sm:min-h-0 sm:px-4 sm:text-sm"
           >
             <Upload className="h-4 w-4" />
             Naloži zapisek
@@ -114,7 +116,7 @@ export function AccountView() {
           <button
             type="button"
             onClick={signOut}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-stone-200 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 sm:min-h-0 sm:text-sm"
           >
             <LogOut className="h-4 w-4" />
             Odjava
@@ -122,12 +124,12 @@ export function AccountView() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="mt-7 flex gap-2 border-b border-stone-200 pb-3">
+      {/* Tabs (horizontally scrollable on mobile) */}
+      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto border-b border-stone-200 px-4 pb-3 no-scrollbar sm:mx-0 sm:mt-7 sm:px-0">
         <button
           type="button"
           onClick={() => setTab("saved")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
             tab === "saved"
               ? "bg-slate-900 text-white"
               : "text-stone-600 hover:bg-stone-200/50"
@@ -139,7 +141,7 @@ export function AccountView() {
         <button
           type="button"
           onClick={() => setTab("uploaded")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
             tab === "uploaded"
               ? "bg-slate-900 text-white"
               : "text-stone-600 hover:bg-stone-200/50"
@@ -151,7 +153,7 @@ export function AccountView() {
         <button
           type="button"
           onClick={() => setTab("forum")}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
             tab === "forum"
               ? "bg-slate-900 text-white"
               : "text-stone-600 hover:bg-stone-200/50"

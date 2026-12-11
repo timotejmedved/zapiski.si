@@ -1,17 +1,21 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/legal/cookie-consent";
+import { NewsletterForm } from "@/components/newsletter/newsletter-form";
+import { PwaInstallButton } from "@/components/pwa/pwa-provider";
 import { Logo } from "./logo";
 
 export function Footer() {
   return (
-    <footer className="mt-20 border-t border-stone-200/90 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
-          <div className="md:col-span-2">
+    <footer className="mt-14 border-t border-stone-200/90 bg-white sm:mt-20">
+      <div className="mx-auto max-w-6xl px-4 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] pt-10 sm:px-6 md:py-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 md:gap-10">
+          <div className="col-span-2">
             <Logo />
             <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-600">
               Knjižnica zapiskov, povzetkov in starih izpitov za
               dijake ter študente.
             </p>
+            <NewsletterForm variant="footer" source="footer" />
           </div>
 
           <div>
@@ -88,11 +92,22 @@ export function Footer() {
                   Politika zasebnosti
                 </Link>
               </li>
+              <li>
+                <Link href="/piskotki" className="hover:text-blue-700">
+                  Politika piškotkov
+                </Link>
+              </li>
+              <li>
+                <CookieSettingsButton />
+              </li>
+              <li>
+                <PwaInstallButton variant="footer" />
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-stone-200/80 pt-6 font-mono text-xs text-stone-400">
+        <div className="mt-8 border-t border-stone-200/80 pt-5 font-mono text-xs text-stone-400 sm:mt-10 sm:pt-6">
           <p>
             © 2026 Zapiski.si ·{" "}
             <a

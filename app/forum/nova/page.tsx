@@ -2,12 +2,15 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { CreatePostView } from "@/components/forum/create-post-view";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Nova objava na forumu",
   description:
     "Postavi vprašanje, deli nasvet ali poišči zapiske v skupnostih foruma Zapiski.si.",
-};
+  path: "/forum/nova",
+  noIndex: true,
+});
 
 async function ProtectedNewForumPostContent() {
   await auth.protect();

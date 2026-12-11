@@ -90,9 +90,14 @@ export function SloveniaMap({
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
-  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(
-    null
-  );
+  const dragStartRef = useRef<{
+    x: number;
+    y: number;
+    panX: number;
+    panY: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
 
   // Filter by education level for map rendering
   const visibleInstitutions = useMemo(() => {
@@ -222,18 +227,27 @@ export function SloveniaMap({
 
   function handlePointerDown(e: React.PointerEvent<SVGSVGElement>) {
     if (zoom <= 1) return;
-    setDragging(true);
+    suppressClickRef.current = false;
     dragStartRef.current = {
       x: e.clientX,
       y: e.clientY,
       panX: pan.x,
       panY: pan.y,
+      moved: false,
     };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
 
   function handlePointerMove(e: React.PointerEvent<SVGSVGElement>) {
-    if (!dragging || !dragStartRef.current) return;
+    if (!dragStartRef.current) return;
+    const distPx = Math.hypot(
+      e.clientX - dragStartRef.current.x,
+      e.clientY - dragStartRef.current.y
+    );
+    if (!dragStartRef.current.moved && distPx < 6) return;
+    dragStartRef.current.moved = true;
+    suppressClickRef.current = true;
+    setDragging(true);
     const rect = e.currentTarget.getBoundingClientRect();
     const scaleX = (SLOVENIA_MAP_BOUNDS.width / zoom) / rect.width;
     const scaleY = (SLOVENIA_MAP_BOUNDS.height / zoom) / rect.height;
@@ -251,6 +265,10 @@ export function SloveniaMap({
   }
 
   function handleRegionClick(regionName: string) {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     if (selectedRegion === regionName && !selectedCity) {
       onSelectRegion(null);
     } else {
@@ -260,6 +278,10 @@ export function SloveniaMap({
   }
 
   function handleCityClick(cluster: CityCluster) {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     if (selectedCity === cluster.city) {
       onSelectCity(null);
     } else {
@@ -277,7 +299,7 @@ export function SloveniaMap({
   return (
     <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-2xs">
       {/* Map Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 bg-[#FAF9F6] px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-stone-200/80 bg-[#FAF9F6] px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-700 text-white">
             <MapPin className="h-4 w-4" />
@@ -315,7 +337,7 @@ export function SloveniaMap({
         <div className="relative bg-paper-grid p-3 sm:p-5 lg:col-span-8">
           {/* Active Filter Breadcrumb Overlay */}
           {(selectedRegion || selectedCity) && (
-            <div className="absolute left-4 top-4 z-10 flex flex-wrap items-center gap-1.5">
+            <div className="absolute left-3 top-3 right-14 z-10 flex flex-wrap items-center gap-1.5 sm:left-4 sm:top-4 sm:right-16">
               {selectedRegion && (
                 <button
                   type="button"
@@ -343,12 +365,12 @@ export function SloveniaMap({
           )}
 
           {/* Zoom Controls */}
-          <div className="absolute right-4 top-4 z-10 flex flex-col gap-1 rounded-xl border border-stone-200 bg-white/95 p-1 shadow-xs backdrop-blur-xs">
+          <div className="absolute right-3 top-3 z-10 flex flex-col gap-1 rounded-xl border border-stone-200 bg-white/95 p-1 shadow-xs backdrop-blur-xs sm:right-4 sm:top-4">
             <button
               type="button"
               onClick={handleZoomIn}
               aria-label="Približaj zemljevid"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 sm:h-8 sm:w-8"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -357,7 +379,7 @@ export function SloveniaMap({
               onClick={handleZoomOut}
               disabled={zoom <= 1}
               aria-label="Oddalji zemljevid"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 disabled:opacity-40"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 disabled:opacity-40 sm:h-8 sm:w-8"
             >
               <Minus className="h-4 w-4" />
             </button>
@@ -367,7 +389,7 @@ export function SloveniaMap({
                 onClick={handleResetView}
                 aria-label="Ponastavi pogled"
                 title="Ponastavi pogled"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-stone-100 sm:h-8 sm:w-8"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -426,6 +448,7 @@ export function SloveniaMap({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             onPointerLeave={() => {
               handlePointerUp();
               setHoveredRegion(null);
@@ -433,7 +456,7 @@ export function SloveniaMap({
             }}
             className={`w-full select-none ${
               compact ? "max-h-[420px]" : "max-h-[520px]"
-            } ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}
+            } ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : "touch-pan-y"}`}
           >
             {/* 12 Statistical Regions */}
             <g>
@@ -697,7 +720,7 @@ export function SloveniaMap({
                         key={c.city}
                         type="button"
                         onClick={() => handleCityClick(c)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#FAF9F6] px-2.5 py-1 text-xs font-semibold text-slate-800 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 sm:px-2.5 sm:py-1"
                       >
                         <span>{c.city}</span>
                         <span className="font-mono text-[10px] text-stone-500">
@@ -723,7 +746,7 @@ export function SloveniaMap({
                           onMouseEnter={() => setHoveredRegion(region.name)}
                           onMouseLeave={() => setHoveredRegion(null)}
                           onClick={() => handleRegionClick(region.name)}
-                          className="flex items-center justify-between rounded-lg border border-stone-200/80 px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-800"
+                          className="flex items-center justify-between rounded-lg border border-stone-200/80 px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-800 sm:py-1.5"
                         >
                           <span className="truncate">{region.name}</span>
                           <span className="ml-1 font-mono text-[11px] text-stone-400">

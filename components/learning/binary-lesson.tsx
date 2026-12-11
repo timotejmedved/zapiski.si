@@ -467,8 +467,8 @@ export function BinaryLesson() {
         checkLabel: "Preveri binarno število",
         render: ({ solved }) => (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF9F6] p-4 sm:p-5">
-              <div className="grid grid-cols-5 gap-2 sm:gap-3">
+            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF9F6] p-3 sm:p-5">
+              <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
                 {BIT_WEIGHTS.map((weight, idx) => {
                   const isOn = bits[idx];
                   return (
@@ -481,30 +481,30 @@ export function BinaryLesson() {
                           prev.map((v, i) => (i === idx ? !v : v))
                         )
                       }
-                      className={`flex cursor-pointer flex-col items-center rounded-2xl border-2 px-2 py-4 transition-all disabled:cursor-default ${
+                      className={`flex cursor-pointer flex-col items-center rounded-2xl border-2 px-1 py-3 transition-all disabled:cursor-default sm:px-2 sm:py-4 ${
                         isOn
                           ? "border-amber-400 bg-amber-50 shadow-xs"
                           : "border-stone-200 bg-white hover:border-stone-300"
                       }`}
                     >
-                      <span className="font-mono text-[11px] font-bold text-stone-400">
+                      <span className="font-mono text-[10px] font-bold text-stone-400 sm:text-[11px]">
                         2^{4 - idx}
                       </span>
                       <Lightbulb
-                        className={`mt-1.5 h-6 w-6 transition-colors ${
+                        className={`mt-1.5 h-5 w-5 transition-colors sm:h-6 sm:w-6 ${
                           isOn
                             ? "fill-amber-400 text-amber-500"
                             : "text-stone-300"
                         }`}
                       />
                       <span
-                        className={`mt-2 font-mono text-lg font-extrabold ${
+                        className={`mt-1.5 font-mono text-base font-extrabold sm:mt-2 sm:text-lg ${
                           isOn ? "text-slate-900" : "text-stone-400"
                         }`}
                       >
                         {isOn ? "1" : "0"}
                       </span>
-                      <span className="mt-1 rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                      <span className="mt-1 rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-700 sm:px-2 sm:text-[11px]">
                         {weight}
                       </span>
                     </button>
@@ -664,8 +664,8 @@ export function BinaryLesson() {
         hint: "Uteži od leve proti desni so 16, 8, 4, 2, 1. Pri 11010₂ so prižgane uteži 16, 8 in 2.",
         render: ({ solved }) => (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF9F6] p-4">
-              <div className="mx-auto grid max-w-sm grid-cols-5 gap-2 text-center font-mono">
+            <div className="rounded-2xl border border-stone-200/80 bg-[#FAF9F6] p-3 sm:p-4">
+              <div className="mx-auto grid max-w-sm grid-cols-5 gap-1.5 text-center font-mono sm:gap-2">
                 {[
                   { bit: 1, w: 16 },
                   { bit: 1, w: 8 },
@@ -675,17 +675,17 @@ export function BinaryLesson() {
                 ].map((col) => (
                   <div
                     key={col.w}
-                    className={`rounded-2xl border p-3 ${
+                    className={`rounded-2xl border p-2 sm:p-3 ${
                       col.bit === 1
                         ? "border-rose-300 bg-rose-50"
                         : "border-stone-200 bg-white opacity-60"
                     }`}
                   >
-                    <div className="text-[11px] font-bold text-stone-500">
+                    <div className="text-[10px] font-bold text-stone-500 sm:text-[11px]">
                       ×{col.w}
                     </div>
                     <div
-                      className={`mt-1 text-2xl font-extrabold ${
+                      className={`mt-1 text-xl font-extrabold sm:text-2xl ${
                         col.bit === 1 ? "text-rose-700" : "text-stone-400"
                       }`}
                     >

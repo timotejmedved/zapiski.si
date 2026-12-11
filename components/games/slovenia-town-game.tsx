@@ -449,29 +449,29 @@ function SloveniaTownGameClient() {
         </div>
 
         {/* Mode Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={() => startNewGame("classic", difficulty)}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all ${
+            className={`inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all sm:min-h-0 sm:text-sm ${
               mode === "classic"
                 ? "border-slate-900 bg-slate-900 text-white shadow-xs"
                 : "border-stone-200 bg-white text-slate-700 hover:border-stone-300 hover:bg-stone-50"
             }`}
           >
-            <Compass className="h-4 w-4" />
+            <Compass className="h-4 w-4 shrink-0" />
             Klasična igra
           </button>
           <button
             type="button"
             onClick={() => startNewGame("daily", "hard")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all ${
+            className={`inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all sm:min-h-0 sm:text-sm ${
               mode === "daily"
                 ? "border-blue-700 bg-blue-700 text-white shadow-xs"
                 : "border-stone-200 bg-white text-slate-700 hover:border-stone-300 hover:bg-stone-50"
             }`}
           >
-            <Calendar className="h-4 w-4" />
+            <Calendar className="h-4 w-4 shrink-0" />
             Dnevni izziv
           </button>
         </div>
@@ -534,11 +534,11 @@ function SloveniaTownGameClient() {
         <div className="flex flex-col gap-5 lg:col-span-8">
           <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-2xs">
             {/* Active Game HUD Bar */}
-            <div className="border-b border-stone-200/80 bg-[#FAF9F6] px-5 py-4">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
+            <div className="border-b border-stone-200/80 bg-[#FAF9F6] px-4 py-3.5 sm:px-5 sm:py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                   <span
-                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs ${
+                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs sm:h-11 sm:w-11 ${
                       phase === "finished"
                         ? "bg-amber-500"
                         : phase === "revealed"
@@ -555,31 +555,31 @@ function SloveniaTownGameClient() {
                     )}
                   </span>
 
-                  <div>
+                  <div className="min-w-0">
                     {phase === "finished" ? (
                       <>
-                        <div className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 sm:text-xs">
                           Igra končana · {results.length} / {ROUNDS_PER_GAME}{" "}
                           krogov
                         </div>
-                        <div className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                        <div className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-2xl">
                           {totalScore.toLocaleString("sl-SI")} /{" "}
                           {MAX_TOTAL_SCORE.toLocaleString("sl-SI")} točk
                         </div>
                       </>
                     ) : currentTown ? (
                       <>
-                        <div className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 sm:text-xs">
                           {phase === "revealed"
-                            ? `Krog ${roundIndex + 1} od ${towns.length} · Rezultat`
-                            : `Krog ${roundIndex + 1} od ${towns.length} · Poišči na zemljevidu`}
+                            ? `Krog ${roundIndex + 1} / ${towns.length} · Rezultat`
+                            : `Krog ${roundIndex + 1} / ${towns.length} · Poišči kraj`}
                         </div>
-                        <div className="flex flex-wrap items-baseline gap-2">
-                          <span className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                        <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                          <span className="truncate text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                             {currentTown.name}
                           </span>
                           {phase === "revealed" && (
-                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 sm:px-2.5 sm:text-xs">
                               {currentTown.region}
                             </span>
                           )}
@@ -592,21 +592,21 @@ function SloveniaTownGameClient() {
                 </div>
 
                 {/* Live Score & Avg Distance Counters */}
-                <div className="flex items-center gap-4">
+                <div className="flex shrink-0 items-center gap-3 sm:gap-4">
                   <div className="text-right">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-stone-400 sm:text-[11px]">
                       Točke
                     </div>
-                    <div className="font-mono text-lg font-extrabold text-slate-900">
+                    <div className="font-mono text-base font-extrabold text-slate-900 sm:text-lg">
                       {totalScore.toLocaleString("sl-SI")}
                     </div>
                   </div>
                   {results.length > 0 && (
-                    <div className="border-l border-stone-200 pl-4 text-right">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                    <div className="border-l border-stone-200 pl-3 text-right sm:pl-4">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-stone-400 sm:text-[11px]">
                         Povp. napaka
                       </div>
-                      <div className="font-mono text-lg font-bold text-slate-700">
+                      <div className="font-mono text-base font-bold text-slate-700 sm:text-lg">
                         {formatKm(avgDistanceKm)}
                       </div>
                     </div>
@@ -710,7 +710,7 @@ function SloveniaTownGameClient() {
                     <button
                       type="button"
                       onClick={handleNextRound}
-                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800"
+                      className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 sm:min-h-0"
                     >
                       {roundIndex + 1 >= towns.length
                         ? "Končni rezultat"
@@ -877,15 +877,15 @@ function SloveniaTownGameClient() {
                 </div>
               </div>
 
-              {/* Round-by-Round Table (hover highlights on map!) */}
+              {/* Round-by-Round Table (tap or hover highlights on map!) */}
               <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-2xs">
-                <div className="border-b border-stone-200/80 bg-[#FAF9F6] px-5 py-3">
+                <div className="border-b border-stone-200/80 bg-[#FAF9F6] px-4 py-3 sm:px-5">
                   <h3 className="text-sm font-bold text-slate-900">
                     Pregled po krogih
                   </h3>
                   <p className="text-xs text-stone-500">
-                    Premakni miško čez vrstico, da poudariš kraj in povezavo na
-                    zemljevidu.
+                    Tapni ali premakni miško čez vrstico, da poudariš kraj in
+                    povezavo na zemljevidu.
                   </p>
                 </div>
                 <div className="divide-y divide-stone-100">
@@ -893,17 +893,23 @@ function SloveniaTownGameClient() {
                     const fb = getAccuracyFeedback(res.distanceKm);
                     const isHighlighted = highlightedRound === res.roundNumber;
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={res.roundNumber}
+                        onClick={() =>
+                          setHighlightedRound(
+                            isHighlighted ? null : res.roundNumber
+                          )
+                        }
                         onMouseEnter={() =>
                           setHighlightedRound(res.roundNumber)
                         }
                         onMouseLeave={() => setHighlightedRound(null)}
-                        className={`flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors ${
+                        className={`flex w-full cursor-pointer items-center justify-between gap-2.5 px-4 py-3 text-left text-sm transition-colors sm:gap-3 sm:px-5 ${
                           isHighlighted ? "bg-blue-50/70" : "hover:bg-stone-50"
                         }`}
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                           <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 font-mono text-xs font-bold text-white">
                             {res.roundNumber}
                           </span>
@@ -917,15 +923,15 @@ function SloveniaTownGameClient() {
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-4">
+                        <div className="flex shrink-0 items-center gap-2.5 sm:gap-4">
                           <span className="font-mono text-xs font-medium text-stone-600">
                             {fb.emoji} {formatKm(res.distanceKm)}
                           </span>
-                          <span className="w-16 text-right font-mono text-sm font-bold text-slate-900">
+                          <span className="w-13 text-right font-mono text-sm font-bold text-slate-900 sm:w-16">
                             +{res.points}
                           </span>
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>

@@ -386,21 +386,21 @@ export function CreatePostView() {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2.5 border-t border-stone-100 pt-4">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-stone-100 pt-4 sm:flex-row sm:items-center sm:justify-end">
               <Link
                 href={
                   activeCommunity
                     ? `/forum/z/${activeCommunity.slug}`
                     : "/forum"
                 }
-                className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 sm:min-h-0"
               >
                 Prekliči
               </Link>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 disabled:opacity-60"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 disabled:opacity-60 sm:min-h-0"
               >
                 <Send className="h-4 w-4" />
                 {submitting ? "Objavljam..." : "Objavi na forumu"}

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bookmark,
   Check,
+  ChevronDown,
   Compass,
   Flame,
   Home,
@@ -45,7 +46,22 @@ export function ForumShell({
   } = useForum();
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileRulesOpen, setMobileRulesOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileNavOpen]);
 
   function openCreateCommunityModal() {
     setMobileNavOpen(false);
@@ -240,39 +256,126 @@ export function ForumShell({
     : false;
 
   return (
-    <div className="mx-auto max-w-[1340px] px-4 py-6 sm:px-6">
-      {/* Mobile Communities Drawer Trigger */}
-      <div className="mb-4 flex items-center justify-between gap-2 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileNavOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 shadow-2xs"
-        >
-          <Menu className="h-4 w-4 text-stone-500" />
-          {activeCommunity ? `z/${activeCommunity.slug}` : "Skupnosti in viri"}
-        </button>
+    <div className="mx-auto max-w-[1340px] px-3.5 py-4 sm:px-6 sm:py-6">
+      {/* Mobile Communities Bar + Quick Feed Switcher */}
+      <div className="mb-3.5 space-y-2.5 lg:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="inline-flex min-h-[40px] min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 shadow-2xs"
+          >
+            <Menu className="h-4 w-4 shrink-0 text-stone-500" />
+            <span className="truncate">
+              {activeCommunity
+                ? `z/${activeCommunity.slug}`
+                : "Skupnosti in viri"}
+            </span>
+          </button>
 
-        <Link
-          href={
-            activeCommunity
-              ? `/forum/nova?z=${activeCommunity.slug}`
-              : "/forum/nova"
-          }
-          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-blue-800"
-        >
-          <Plus className="h-4 w-4" />
-          Nova objava
-        </Link>
+          <Link
+            href={
+              activeCommunity
+                ? `/forum/nova?z=${activeCommunity.slug}`
+                : "/forum/nova"
+            }
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-sm font-semibold text-white shadow-2xs hover:bg-blue-800"
+          >
+            <Plus className="h-4 w-4" />
+            Nova objava
+          </Link>
+        </div>
+
+        {/* Inline Quick Feed Pills on Mobile */}
+        {!activeCommunity && onSelectMode && (
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-stone-200 bg-white p-1">
+            {(
+              [
+                { id: "home", label: "Domov", icon: Home },
+                { id: "popular", label: "Priljubljeno", icon: Flame },
+                {
+                  id: "saved",
+                  label:
+                    savedPostIds.size > 0
+                      ? `Shranjeno (${savedPostIds.size})`
+                      : "Shranjeno",
+                  icon: Bookmark,
+                },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon;
+              const active = activeMode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectMode(item.id)}
+                  className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-slate-900 text-white"
+                      : "text-stone-600 hover:bg-stone-100"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Collapsible Community Rules on Mobile/Tablet */}
+        {activeCommunity && activeCommunity.rules.length > 0 && (
+          <div className="rounded-xl border border-stone-200/90 bg-white xl:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileRulesOpen((v) => !v)}
+              aria-expanded={mobileRulesOpen}
+              className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-stone-700"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4 text-blue-700" />
+                Pravila skupnosti z/{activeCommunity.slug} (
+                {activeCommunity.rules.length})
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 text-stone-400 transition-transform ${
+                  mobileRulesOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {mobileRulesOpen && (
+              <ol className="space-y-2 border-t border-stone-100 px-3.5 py-3">
+                {activeCommunity.rules.map((rule, idx) => (
+                  <li
+                    key={idx}
+                    className="flex gap-2 text-xs leading-relaxed text-stone-600"
+                  >
+                    <span className="font-mono font-bold text-slate-900">
+                      {idx + 1}.
+                    </span>
+                    <span>{rule}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Mobile Drawer */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Meni skupnosti foruma"
+        >
           <div
             className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             onClick={() => setMobileNavOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#FAF9F6] p-4 shadow-xl">
+          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto bg-[#FAF9F6] p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
                 <Compass className="h-4 w-4 text-blue-700" />
@@ -281,7 +384,7 @@ export function ForumShell({
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
-                className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-200/70"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:bg-stone-100"
                 aria-label="Zapri meni"
               >
                 <X className="h-4 w-4" />

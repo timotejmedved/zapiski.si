@@ -145,12 +145,12 @@ function CommentNode({
   }
 
   return (
-    <div className={depth > 0 ? "mt-3" : "mt-4"}>
-      <div className="flex gap-2.5">
+    <div className={depth > 0 ? "mt-2.5 sm:mt-3" : "mt-4"}>
+      <div className="flex gap-2 sm:gap-2.5">
         {/* Avatar + Clickable Reddit Collapse Thread Line */}
         <div className="flex flex-col items-center">
           <div
-            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold sm:h-7 sm:w-7 sm:text-xs ${
               node.isDeleted
                 ? "bg-stone-100 text-stone-400"
                 : isOp
@@ -183,7 +183,9 @@ function CommentNode({
               {node.isDeleted ? "[izbrisano]" : node.authorName}
             </span>
             {!node.isDeleted && (
-              <span className="text-stone-400">u/{node.authorUsername}</span>
+              <span className="hidden text-stone-400 sm:inline">
+                u/{node.authorUsername}
+              </span>
             )}
             {isOp && (
               <span className="rounded-md bg-blue-100 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-blue-700">
@@ -197,7 +199,7 @@ function CommentNode({
             <button
               type="button"
               onClick={() => setCollapsed(true)}
-              className="ml-auto cursor-pointer text-stone-400 hover:text-stone-700"
+              className="ml-auto cursor-pointer p-1 text-stone-400 hover:text-stone-700"
               title="Strni komentar"
             >
               <MinusSquare className="h-3.5 w-3.5" />
@@ -206,7 +208,7 @@ function CommentNode({
 
           {/* Body */}
           <p
-            className={`mt-1.5 whitespace-pre-line text-sm leading-relaxed ${
+            className={`mt-1.5 break-words whitespace-pre-line text-sm leading-relaxed ${
               node.isDeleted ? "italic text-stone-400" : "text-stone-800"
             }`}
           >
@@ -294,7 +296,15 @@ function CommentNode({
 
           {/* Children (Nested Replies) */}
           {node.children.length > 0 && (
-            <div className={depth < 5 ? "mt-1 pl-0.5 sm:pl-2" : "mt-1"}>
+            <div
+              className={
+                depth >= 3
+                  ? "-ml-5 mt-1 sm:ml-0 sm:pl-2"
+                  : depth < 5
+                    ? "mt-1 pl-0 sm:pl-2"
+                    : "mt-1"
+              }
+            >
               {node.children.map((child) => (
                 <CommentNode
                   key={child.id}

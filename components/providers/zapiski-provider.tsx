@@ -70,6 +70,32 @@ export interface SubmitReportInput {
   details: string;
 }
 
+export type FeedbackCategory =
+  | "idea"
+  | "bug"
+  | "content"
+  | "collaboration"
+  | "other";
+
+export interface SubmitFeedbackInput {
+  category: FeedbackCategory;
+  message: string;
+  email?: string;
+  name?: string;
+  pagePath?: string;
+}
+
+export interface SubscribeNewsletterInput {
+  email: string;
+  level?: EducationLevel;
+  source?: string;
+}
+
+export interface SubscribeNewsletterResult {
+  status: "subscribed" | "already_subscribed" | "resubscribed";
+  email: string;
+}
+
 interface ZapiskiContextValue {
   isConvexLive: boolean;
   isLoading: boolean;
@@ -100,6 +126,11 @@ interface ZapiskiContextValue {
   ) => Promise<{ slug: string; name: string; alreadyExisted: boolean }>;
   createNote: (input: CreateNoteInput) => Promise<{ slug: string }>;
   submitReport: (input: SubmitReportInput) => Promise<void>;
+  submitFeedback: (input: SubmitFeedbackInput) => Promise<void>;
+  subscribeNewsletter: (
+    input: SubscribeNewsletterInput
+  ) => Promise<SubscribeNewsletterResult>;
+  unsubscribeNewsletter: (email: string) => Promise<{ unsubscribed: boolean }>;
 }
 
 const ZapiskiContext = createContext<ZapiskiContextValue | null>(null);
@@ -113,6 +144,8 @@ const STORAGE_KEYS = {
   bookmarks: "zapiski_local_bookmarks_v2",
   institutions: "zapiski_local_institutions_v3",
   subjects: "zapiski_local_subjects_v3",
+  newsletter: "zapiski_local_newsletter_v1",
+  feedback: "zapiski_local_feedback_v1",
 };
 
 const storageListeners = new Set<() => void>();
@@ -257,6 +290,9 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
   const incrementDownloadMutation = useMutation(api.notes.incrementDownload);
   const createCommentMutation = useMutation(api.comments.create);
   const createReportMutation = useMutation(api.reports.create);
+  const submitFeedbackMutation = useMutation(api.feedback.submit);
+  const subscribeNewsletterMutation = useMutation(api.newsletter.subscribe);
+  const unsubscribeNewsletterMutation = useMutation(api.newsletter.unsubscribe);
   const upsertUserMutation = useMutation(api.users.upsertProfile);
   const seedMutation = useMutation(api.seed.seedInitialData);
 
@@ -583,6 +619,39 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
     [createReportMutation]
   );
 
+  const submitFeedback = useCallback(
+    async (input: SubmitFeedbackInput) => {
+      await submitFeedbackMutation({
+        category: input.category,
+        message: input.message,
+        email: input.email?.trim() || undefined,
+        name: input.name?.trim() || user?.displayName || undefined,
+        pagePath: input.pagePath,
+        userId: user?.id,
+      });
+    },
+    [submitFeedbackMutation, user]
+  );
+
+  const subscribeNewsletter = useCallback(
+    async (input: SubscribeNewsletterInput): Promise<SubscribeNewsletterResult> => {
+      return await subscribeNewsletterMutation({
+        email: input.email,
+        level: input.level,
+        source: input.source,
+        userId: user?.id,
+      });
+    },
+    [subscribeNewsletterMutation, user]
+  );
+
+  const unsubscribeNewsletter = useCallback(
+    async (email: string) => {
+      return await unsubscribeNewsletterMutation({ email });
+    },
+    [unsubscribeNewsletterMutation]
+  );
+
   const value: ZapiskiContextValue = {
     isConvexLive: true,
     isLoading,
@@ -606,6 +675,9 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
     createSubject,
     createNote,
     submitReport,
+    submitFeedback,
+    subscribeNewsletter,
+    unsubscribeNewsletter,
   };
 
   return (
@@ -622,6 +694,17 @@ function LiveConvexBridge({ children }: { children: React.ReactNode }) {
 }
 
 const EMPTY_STRING_LIST: string[] = [];
+
+interface LocalNewsletterRecord {
+  email: string;
+  status: "subscribed" | "unsubscribed";
+  level?: EducationLevel;
+  source: string;
+  updatedAt: number;
+}
+
+const EMPTY_NEWSLETTER_LIST: LocalNewsletterRecord[] = [];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function LocalPreviewBridge({ children }: { children: React.ReactNode }) {
   const { user, userKey, isAuthLoaded, signOutClerk, requireAuth } =
@@ -650,6 +733,9 @@ function LocalPreviewBridge({ children }: { children: React.ReactNode }) {
     STORAGE_KEYS.bookmarks,
     EMPTY_STRING_LIST
   );
+  const [newsletterSubs, setNewsletterSubs] = useLocalJson<
+    LocalNewsletterRecord[]
+  >(STORAGE_KEYS.newsletter, EMPTY_NEWSLETTER_LIST);
 
   const institutionsWithCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -912,6 +998,117 @@ function LocalPreviewBridge({ children }: { children: React.ReactNode }) {
     // Stored locally in preview mode; sent to Convex `reports` table once connected
   }, []);
 
+  const submitFeedback = useCallback(
+    async (input: SubmitFeedbackInput) => {
+      const message = input.message.trim();
+      if (message.length < 5) {
+        throw new Error("Prosimo, vnesi vsaj 5 znakov sporočila.");
+      }
+      if (input.email && input.email.trim().length > 0) {
+        const normalized = input.email.trim().toLowerCase();
+        if (normalized.length > 254 || !EMAIL_PATTERN.test(normalized)) {
+          throw new Error("Vnesi veljaven e-poštni naslov.");
+        }
+      }
+      if (typeof window !== "undefined") {
+        try {
+          const existing = JSON.parse(
+            window.localStorage.getItem(STORAGE_KEYS.feedback) || "[]"
+          ) as unknown[];
+          existing.push({
+            ...input,
+            message,
+            createdAt: Date.now(),
+          });
+          writeLocalStorage(STORAGE_KEYS.feedback, JSON.stringify(existing));
+        } catch {
+          // Ignore storage quota errors in local preview mode
+        }
+      }
+    },
+    []
+  );
+
+  const subscribeNewsletter = useCallback(
+    async (input: SubscribeNewsletterInput): Promise<SubscribeNewsletterResult> => {
+      const normalized = input.email.trim().toLowerCase();
+      if (
+        normalized.length === 0 ||
+        normalized.length > 254 ||
+        !EMAIL_PATTERN.test(normalized)
+      ) {
+        throw new Error("Vnesi veljaven e-poštni naslov.");
+      }
+
+      const existing = newsletterSubs.find((s) => s.email === normalized);
+      const now = Date.now();
+      const source = input.source?.trim() || "website";
+
+      if (existing) {
+        if (existing.status === "subscribed") {
+          if (input.level && input.level !== existing.level) {
+            setNewsletterSubs((prev) =>
+              prev.map((s) =>
+                s.email === normalized
+                  ? { ...s, level: input.level, updatedAt: now }
+                  : s
+              )
+            );
+          }
+          return { status: "already_subscribed", email: normalized };
+        }
+        setNewsletterSubs((prev) =>
+          prev.map((s) =>
+            s.email === normalized
+              ? {
+                  ...s,
+                  status: "subscribed",
+                  level: input.level ?? s.level,
+                  source,
+                  updatedAt: now,
+                }
+              : s
+          )
+        );
+        return { status: "resubscribed", email: normalized };
+      }
+
+      setNewsletterSubs((prev) => [
+        ...prev,
+        {
+          email: normalized,
+          status: "subscribed",
+          level: input.level,
+          source,
+          updatedAt: now,
+        },
+      ]);
+      return { status: "subscribed", email: normalized };
+    },
+    [newsletterSubs, setNewsletterSubs]
+  );
+
+  const unsubscribeNewsletter = useCallback(
+    async (email: string) => {
+      const normalized = email.trim().toLowerCase();
+      const existing = newsletterSubs.find(
+        (s) => s.email === normalized && s.status === "subscribed"
+      );
+      if (!existing) {
+        return { unsubscribed: false };
+      }
+      setNewsletterSubs((prev) =>
+        prev.map((s) =>
+          s.email === normalized
+            ? { ...s, status: "unsubscribed", updatedAt: Date.now() }
+            : s
+        )
+      );
+      return { unsubscribed: true };
+    },
+    [newsletterSubs, setNewsletterSubs]
+  );
+
   const value: ZapiskiContextValue = {
     isConvexLive: false,
     isLoading: false,
@@ -935,6 +1132,9 @@ function LocalPreviewBridge({ children }: { children: React.ReactNode }) {
     createSubject,
     createNote,
     submitReport,
+    submitFeedback,
+    subscribeNewsletter,
+    unsubscribeNewsletter,
   };
 
   return (

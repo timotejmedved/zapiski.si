@@ -180,30 +180,30 @@ export function LessonPlayer({
                 utrdil/a razumevanje z vizualnimi dokazi.
               </p>
 
-              <div className="mt-7 grid grid-cols-3 gap-3">
-                <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
-                  <div className="flex items-center justify-center gap-1 font-mono text-xl font-extrabold text-amber-600">
-                    <Zap className="h-4 w-4 fill-amber-500 text-amber-500" />+
+              <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-3">
+                <div className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-4">
+                  <div className="flex items-center justify-center gap-0.5 font-mono text-base font-extrabold text-amber-600 sm:gap-1 sm:text-xl">
+                    <Zap className="h-3.5 w-3.5 fill-amber-500 text-amber-500 sm:h-4 sm:w-4" />+
                     {lesson.xpReward}
                   </div>
-                  <div className="mt-1 text-xs font-medium text-stone-500">
+                  <div className="mt-1 text-[11px] font-medium text-stone-500 sm:text-xs">
                     Osvojeni XP
                   </div>
                 </div>
-                <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
-                  <div className="font-mono text-xl font-extrabold text-emerald-700">
+                <div className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-4">
+                  <div className="font-mono text-base font-extrabold text-emerald-700 sm:text-xl">
                     {steps.length}/{steps.length}
                   </div>
-                  <div className="mt-1 text-xs font-medium text-stone-500">
+                  <div className="mt-1 text-[11px] font-medium text-stone-500 sm:text-xs">
                     Korakov
                   </div>
                 </div>
-                <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
-                  <div className="font-mono text-xl font-extrabold text-blue-700">
+                <div className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-4">
+                  <div className="font-mono text-base font-extrabold text-blue-700 sm:text-xl">
                     {firstTryCount}/{steps.length}
                   </div>
-                  <div className="mt-1 text-xs font-medium text-stone-500">
-                    V prvem poskusu
+                  <div className="mt-1 text-[11px] font-medium text-stone-500 sm:text-xs">
+                    V 1. poskusu
                   </div>
                 </div>
               </div>
@@ -247,18 +247,18 @@ export function LessonPlayer({
                 </Link>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-5">
+              <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-stone-100 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-stone-50"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-stone-50 sm:min-h-0"
                 >
                   <RotateCcw className="h-4 w-4" />
                   Ponovi lekcijo
                 </button>
                 <Link
                   href="/ucenje"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 sm:min-h-0"
                 >
                   Nazaj na vse lekcije
                   <ArrowRight className="h-4 w-4" />
@@ -341,7 +341,7 @@ export function LessonPlayer({
 
         {/* Main Interactive Step Card */}
         <article className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xs">
-          <div className="border-b border-stone-100 px-6 pb-5 pt-6 sm:px-8 sm:pt-7">
+          <div className="border-b border-stone-100 px-4 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wide text-stone-600">
                 {step.badge}
@@ -353,7 +353,7 @@ export function LessonPlayer({
                 </span>
               )}
             </div>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[26px]">
+            <h1 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900 sm:text-[26px]">
               {step.title}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-stone-600 sm:text-[15px]">
@@ -362,7 +362,7 @@ export function LessonPlayer({
           </div>
 
           {/* Interactive Playground + Answer Controls */}
-          <div className="px-6 py-6 sm:px-8">
+          <div className="px-4 py-5 sm:px-8 sm:py-6">
             {step.render({ solved: isSolved, attemptCount: attempts })}
 
             {/* Hint Toggle */}
@@ -426,15 +426,15 @@ export function LessonPlayer({
           </div>
 
           {/* Sticky-Feel Footer Actions */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 bg-stone-50/70 px-6 py-4 sm:px-8">
+          <div className="flex items-center justify-between gap-2.5 border-t border-stone-100 bg-stone-50/70 px-4 py-3.5 sm:gap-3 sm:px-8 sm:py-4">
             <button
               type="button"
               disabled={currentStepIdx === 0}
               onClick={() => setCurrentStepIdx((i) => Math.max(0, i - 1))}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-stone-600 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:px-4"
             >
               <ArrowLeft className="h-4 w-4" />
-              Prejšnji
+              <span className="hidden sm:inline">Prejšnji</span>
             </button>
 
             {!isSolved ? (
@@ -442,7 +442,7 @@ export function LessonPlayer({
                 type="button"
                 disabled={!step.canCheck()}
                 onClick={handleCheck}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-blue-700 px-6 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500"
+                className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500 sm:min-h-0 sm:flex-initial sm:px-6"
               >
                 {step.checkLabel ?? "Preveri odgovor"}
                 <Check className="h-4 w-4" />
@@ -451,10 +451,10 @@ export function LessonPlayer({
               <button
                 type="button"
                 onClick={handleContinue}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-emerald-700"
+                className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-emerald-700 sm:min-h-0 sm:flex-initial sm:px-6"
               >
                 {currentStepIdx < steps.length - 1
-                  ? "Nadaljuj na naslednji korak"
+                  ? "Naslednji korak"
                   : "Zaključi lekcijo"}
                 <ArrowRight className="h-4 w-4" />
               </button>

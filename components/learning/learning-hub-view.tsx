@@ -332,35 +332,37 @@ export function LearningHubView() {
     <div>
       {/* Hero Banner */}
       <section className="bg-paper-grid border-b border-stone-200/80">
-        <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-16 sm:pt-14">
+          <div className="grid grid-cols-1 items-center gap-6 sm:gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-bold text-blue-800 shadow-2xs">
                 <Sparkles className="h-3.5 w-3.5 text-blue-600" />
                 Interaktivno učenje · {AVAILABLE_LESSONS.length} vizualnih lekcij
               </div>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.08]">
+              <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.08]">
                 Razumi snov z reševanjem.{" "}
                 <span className="text-blue-700">Ne uči se na pamet.</span>
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-stone-600 sm:mt-4 sm:text-base">
                 Kratke, vodene lekcije z interaktivnimi vizualizacijami v slogu
                 Brilliant.org. Premikaj geometrijske like, barvaj množice,
                 simuliraj verjetnost in sam/a odkrij, zakaj formule zares delujejo.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <Link
                   href={`/ucenje/${recommendedLesson.slug}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-blue-800"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-blue-800 sm:min-h-0"
                 >
-                  <Play className="h-4 w-4 fill-current" />
-                  {progressMap[recommendedLesson.slug]?.completedSteps.length
-                    ? `Nadaljuj: ${recommendedLesson.title}`
-                    : `Začni: ${recommendedLesson.title}`}
-                  <ArrowRight className="h-4 w-4" />
+                  <Play className="h-4 w-4 shrink-0 fill-current" />
+                  <span className="truncate">
+                    {progressMap[recommendedLesson.slug]?.completedSteps.length
+                      ? `Nadaljuj: ${recommendedLesson.title}`
+                      : `Začni: ${recommendedLesson.title}`}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
-                <span className="text-xs font-medium text-stone-500">
+                <span className="text-center text-xs font-medium text-stone-500 sm:text-left">
                   Brez prijave · Napredek se shrani samodejno
                 </span>
               </div>
@@ -432,8 +434,8 @@ export function LearningHubView() {
             </p>
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-1.5">
+          {/* Category Filter Pills (horizontal scroll on mobile) */}
+          <div className="-mx-4 flex flex-nowrap gap-1.5 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {CATEGORIES.map((cat) => {
               const active = activeCategory === cat.id;
               return (
@@ -441,7 +443,7 @@ export function LearningHubView() {
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
                       ? "bg-slate-900 text-white"
                       : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 hover:text-slate-900"

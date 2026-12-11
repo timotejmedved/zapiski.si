@@ -2,12 +2,15 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { UploadView } from "@/components/upload/upload-view";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Naloži zapiske",
   description:
     "Naloži in deli svoje srednješolske ali študentske zapiske, povzetke in stare izpite z drugimi.",
-};
+  path: "/nalozi",
+  noIndex: true,
+});
 
 async function ProtectedUploadContent() {
   await auth.protect();

@@ -89,10 +89,10 @@ export function InstitutionsDirectory() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             Šole in fakultete
           </h1>
           <p className="mt-1.5 text-sm text-stone-600">
@@ -103,7 +103,7 @@ export function InstitutionsDirectory() {
         </div>
         <Link
           href="/nalozi"
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-blue-300 hover:text-blue-700"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-blue-300 hover:text-blue-700 sm:w-auto"
         >
           <Upload className="h-4 w-4" />
           Dodaj gradivo za svojo šolo
@@ -129,15 +129,15 @@ export function InstitutionsDirectory() {
       </div>
 
       {/* Controls */}
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1">
+      <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid w-full grid-cols-3 rounded-xl border border-stone-200 bg-white p-1 sm:inline-flex sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setTab("all");
               setShowAll(false);
             }}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:text-sm ${
+            className={`min-h-[38px] rounded-lg px-2 py-1.5 text-[11px] font-semibold sm:min-h-0 sm:px-3.5 sm:text-sm ${
               tab === "all"
                 ? "bg-slate-900 text-white"
                 : "text-stone-600 hover:text-slate-900"
@@ -151,13 +151,16 @@ export function InstitutionsDirectory() {
               setTab("high_school");
               setShowAll(false);
             }}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:text-sm ${
+            className={`min-h-[38px] rounded-lg px-2 py-1.5 text-[11px] font-semibold sm:min-h-0 sm:px-3.5 sm:text-sm ${
               tab === "high_school"
                 ? "bg-slate-900 text-white"
                 : "text-stone-600 hover:text-slate-900"
             }`}
           >
-            Srednje šole ({highSchoolsCount})
+            <span className="sm:hidden">Srednje ({highSchoolsCount})</span>
+            <span className="hidden sm:inline">
+              Srednje šole ({highSchoolsCount})
+            </span>
           </button>
           <button
             type="button"
@@ -165,7 +168,7 @@ export function InstitutionsDirectory() {
               setTab("university");
               setShowAll(false);
             }}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:text-sm ${
+            className={`min-h-[38px] rounded-lg px-2 py-1.5 text-[11px] font-semibold sm:min-h-0 sm:px-3.5 sm:text-sm ${
               tab === "university"
                 ? "bg-slate-900 text-white"
                 : "text-stone-600 hover:text-slate-900"
@@ -180,23 +183,24 @@ export function InstitutionsDirectory() {
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-600 hover:border-stone-300 hover:text-slate-900"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-600 hover:border-stone-300 hover:text-slate-900 sm:h-10"
             >
               <X className="h-3.5 w-3.5" />
-              Počisti filtre
+              Počisti
             </button>
           )}
           <div className="relative w-full sm:w-80">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setShowAll(false);
               }}
               placeholder="Išči šolo, fakulteto, kraj ali regijo..."
-              className="h-10 w-full rounded-xl border border-stone-200 bg-white pl-10 pr-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className="h-11 w-full rounded-xl border border-stone-200 bg-white pl-10 pr-3 text-sm text-slate-900 outline-none focus:border-blue-600 sm:h-10"
             />
           </div>
         </div>

@@ -88,7 +88,7 @@ function CommentsPanelContent({
   return (
     <section
       id="komentarji"
-      className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6"
+      className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-6"
     >
       {/* Top-level Comment Composer */}
       {isSignedIn ? (
@@ -110,14 +110,14 @@ function CommentsPanelContent({
           {error && (
             <p className="mt-1.5 text-xs font-medium text-rose-600">{error}</p>
           )}
-          <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-xs text-stone-400">
               Bodi spoštljiv in pomagaj sošolcem / kolegom.
             </span>
             <button
               type="submit"
               disabled={submitting || newComment.trim().length < 2}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-50 sm:text-sm"
+              className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-50 sm:min-h-0 sm:w-auto sm:text-sm"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting ? "Objavljam..." : "Komentiraj"}
@@ -361,7 +361,7 @@ export function ForumPostDetailView({ slug }: { slug: string }) {
         </div>
 
         {/* Full Post Card */}
-        <article className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6">
+        <article className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-6">
           {/* Header Meta */}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
             <Link
@@ -433,7 +433,7 @@ export function ForumPostDetailView({ slug }: { slug: string }) {
           {post.linkedNoteSlug && post.linkedNoteTitle && (
             <Link
               href={`/gradiva/${post.linkedNoteSlug}`}
-              className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4 transition-colors hover:border-blue-300 hover:bg-blue-50"
+              className="mt-5 flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 transition-colors hover:border-blue-300 hover:bg-blue-50 sm:flex-row sm:items-center sm:justify-between sm:p-4"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
@@ -448,7 +448,7 @@ export function ForumPostDetailView({ slug }: { slug: string }) {
                   </p>
                 </div>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white">
+              <span className="inline-flex w-full shrink-0 items-center justify-center gap-1 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white sm:w-auto sm:py-1.5">
                 Odpri zapisek
                 <ExternalLink className="h-3.5 w-3.5" />
               </span>

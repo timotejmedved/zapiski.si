@@ -14,7 +14,7 @@ function renderInline(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[0.85em] text-blue-800"
+          className="break-all rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[0.85em] text-blue-800"
         >
           {token.slice(1, -1)}
         </code>
@@ -115,5 +115,5 @@ export function MarkdownPreview({ content }: { content: string }) {
 
   flushList("end");
 
-  return <div>{elements}</div>;
+  return <div className="min-w-0 break-words">{elements}</div>;
 }

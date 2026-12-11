@@ -190,23 +190,23 @@ export function InstitutionDetailView({ slug }: { slug: string }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {programs.length > 6 && (
               <div className="relative w-full sm:w-56">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
                 <input
-                  type="text"
+                  type="search"
                   value={programSearch}
                   onChange={(e) => setProgramSearch(e.target.value)}
                   placeholder="Išči program..."
-                  className="h-9 w-full rounded-lg border border-stone-200 bg-[#FAF9F6] pl-8 pr-3 text-xs text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+                  className="h-10 w-full rounded-lg border border-stone-200 bg-[#FAF9F6] pl-8 pr-3 text-xs text-slate-900 outline-none focus:border-blue-600 focus:bg-white sm:h-9"
                 />
               </div>
             )}
             <button
               type="button"
               onClick={handleOpenAddSubject}
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-300 hover:bg-blue-100"
+              className="inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-300 hover:bg-blue-100 sm:h-9 sm:w-auto"
             >
               <Plus className="h-3.5 w-3.5" />
               {activeProgram ? "Dodaj predmet v program" : "Dodaj predmet"}
@@ -216,11 +216,11 @@ export function InstitutionDetailView({ slug }: { slug: string }) {
 
         {/* Degree Type Filter Chips */}
         {degreeTypes.length > 1 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
+          <div className="-mx-5 mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <button
               type="button"
               onClick={() => setDegreeFilter("all")}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:py-1 ${
                 degreeFilter === "all"
                   ? "bg-slate-900 text-white"
                   : "border border-stone-200 bg-[#FAF9F6] text-stone-600 hover:text-slate-900"
@@ -235,7 +235,7 @@ export function InstitutionDetailView({ slug }: { slug: string }) {
                   key={dt}
                   type="button"
                   onClick={() => setDegreeFilter(dt)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:py-1 ${
                     degreeFilter === dt
                       ? "bg-slate-900 text-white"
                       : "border border-stone-200 bg-[#FAF9F6] text-stone-600 hover:text-slate-900"
@@ -395,7 +395,7 @@ export function InstitutionDetailView({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
       <Link
         href="/ustanove"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-blue-700"
@@ -404,7 +404,7 @@ export function InstitutionDetailView({ slug }: { slug: string }) {
         Vse šole in fakultete
       </Link>
 
-      <div className="mt-4 flex flex-col justify-between gap-6 rounded-2xl border border-stone-200/90 bg-white p-6 sm:flex-row sm:items-center sm:p-8">
+      <div className="mt-4 flex flex-col justify-between gap-5 rounded-2xl border border-stone-200/90 bg-white p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
             {institution.type === "university" ? (
@@ -446,7 +446,7 @@ export function InstitutionDetailView({ slug }: { slug: string }) {
 
         <Link
           href={`/nalozi?institution=${institution.slug}&level=${institution.type}`}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-blue-800"
+          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-blue-800 sm:min-h-0 sm:w-auto"
         >
           <Upload className="h-4 w-4" />
           Naloži zapisek za {institution.shortName}

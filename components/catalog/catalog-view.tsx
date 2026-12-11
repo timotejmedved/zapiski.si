@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  ChevronDown,
   Filter,
   RotateCcw,
   Search,
@@ -19,6 +20,7 @@ export function CatalogView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { notes, institutions, subjects, isLoading } = useZapiski();
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const query = searchParams.get("q") ?? "";
   const level = (searchParams.get("level") as EducationLevel | "all") ?? "all";
@@ -109,20 +111,21 @@ export function CatalogView() {
     });
   }, [notes, query, level, institutionSlug, subjectSlug, category, yearLevel, sort]);
 
+  const secondaryFilterCount =
+    (institutionSlug ? 1 : 0) +
+    (subjectSlug ? 1 : 0) +
+    (category !== "all" ? 1 : 0) +
+    (yearLevel ? 1 : 0);
+
   const hasActiveFilters = Boolean(
-    query ||
-      level !== "all" ||
-      institutionSlug ||
-      subjectSlug ||
-      category !== "all" ||
-      yearLevel
+    query || level !== "all" || secondaryFilterCount > 0
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             Knjižnica gradiv
           </h1>
           <p className="mt-1.5 text-sm text-stone-600">
@@ -132,7 +135,7 @@ export function CatalogView() {
         </div>
         <Link
           href="/nalozi"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 sm:w-auto"
         >
           <Upload className="h-4 w-4" />
           Naloži zapiske
@@ -140,22 +143,23 @@ export function CatalogView() {
       </div>
 
       {/* Filter Panel */}
-      <div className="mt-7 rounded-2xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-5">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+      <div className="mt-5 rounded-2xl border border-stone-200/90 bg-white p-3.5 shadow-2xs sm:mt-7 sm:p-5">
+        <div className="grid grid-cols-1 gap-2.5 sm:gap-3 md:grid-cols-12">
           {/* Search Input */}
           <div className="relative md:col-span-5">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(e) => updateParam("q", e.target.value)}
               placeholder="Išči naslov, predmet, vsebino..."
-              className="h-10 w-full rounded-lg border border-stone-200 bg-[#FAF9F6] pl-10 pr-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white"
+              className="h-11 w-full rounded-xl border border-stone-200 bg-[#FAF9F6] pl-10 pr-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white sm:h-10 sm:rounded-lg"
             />
           </div>
 
           {/* Level Tabs */}
-          <div className="flex rounded-lg border border-stone-200 bg-[#FAF9F6] p-0.5 md:col-span-4">
+          <div className="flex rounded-xl border border-stone-200 bg-[#FAF9F6] p-0.5 sm:rounded-lg md:col-span-4">
             {(
               [
                 { id: "all", label: "Vse" },
@@ -167,7 +171,7 @@ export function CatalogView() {
                 key={opt.id}
                 type="button"
                 onClick={() => updateParam("level", opt.id)}
-                className={`flex-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`min-h-[38px] flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors sm:min-h-0 sm:rounded-md sm:px-2.5 ${
                   level === opt.id
                     ? "bg-white text-slate-900 shadow-2xs"
                     : "text-stone-600 hover:text-slate-900"
@@ -178,29 +182,59 @@ export function CatalogView() {
             ))}
           </div>
 
-          {/* Sort */}
-          <div className="relative md:col-span-3">
-            <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-            <select
-              value={sort}
-              onChange={(e) => updateParam("sort", e.target.value)}
-              aria-label="Razvrsti gradiva"
-              className="h-10 w-full appearance-none rounded-lg border border-stone-200 bg-[#FAF9F6] pl-9 pr-3 text-sm font-medium text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+          {/* Sort + Mobile Filter Toggle */}
+          <div className="grid grid-cols-2 gap-2 md:col-span-3 md:block">
+            <div className="relative">
+              <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+              <select
+                value={sort}
+                onChange={(e) => updateParam("sort", e.target.value)}
+                aria-label="Razvrsti gradiva"
+                className="h-11 w-full appearance-none rounded-xl border border-stone-200 bg-[#FAF9F6] pl-9 pr-3 text-sm font-medium text-slate-800 outline-none focus:border-blue-600 focus:bg-white sm:h-10 sm:rounded-lg"
+              >
+                <option value="popular">Najbolje ocenjeno</option>
+                <option value="newest">Najnovejše</option>
+                <option value="downloads">Največ prenosov</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              aria-expanded={mobileFiltersOpen}
+              className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors md:hidden ${
+                mobileFiltersOpen || secondaryFilterCount > 0
+                  ? "border-blue-200 bg-blue-50 text-blue-800"
+                  : "border-stone-200 bg-[#FAF9F6] text-slate-800"
+              }`}
             >
-              <option value="popular">Najbolje ocenjeno</option>
-              <option value="newest">Najnovejše</option>
-              <option value="downloads">Največ prenosov</option>
-            </select>
+              <Filter className="h-3.5 w-3.5" />
+              <span>Filtri</span>
+              {secondaryFilterCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-700 px-1.5 font-mono text-[11px] font-bold text-white">
+                  {secondaryFilterCount}
+                </span>
+              )}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  mobileFiltersOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
           </div>
         </div>
 
-        {/* Secondary Dropdowns */}
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Secondary Dropdowns (collapsible on mobile, always visible on desktop) */}
+        <div
+          className={`mt-3 grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4 ${
+            mobileFiltersOpen ? "grid" : "hidden md:grid"
+          }`}
+        >
           <select
             value={institutionSlug}
             onChange={(e) => updateParam("institution", e.target.value)}
             aria-label="Izberi ustanovo"
-            className="h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600"
+            className="h-11 rounded-xl border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600 sm:h-10 sm:rounded-lg"
           >
             <option value="">Vse šole in fakultete</option>
             {availableInstitutions.map((inst) => (
@@ -214,7 +248,7 @@ export function CatalogView() {
             value={subjectSlug}
             onChange={(e) => updateParam("subject", e.target.value)}
             aria-label="Izberi predmet"
-            className="h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600"
+            className="h-11 rounded-xl border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600 sm:h-10 sm:rounded-lg"
           >
             <option value="">Vsi predmeti</option>
             {availableSubjects.map((sub) => (
@@ -228,7 +262,7 @@ export function CatalogView() {
             value={category}
             onChange={(e) => updateParam("category", e.target.value)}
             aria-label="Izberi vrsto gradiva"
-            className="h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600"
+            className="h-11 rounded-xl border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600 sm:h-10 sm:rounded-lg"
           >
             <option value="all">Vse vrste gradiv</option>
             {(Object.keys(CATEGORY_LABELS) as NoteCategory[]).map((cat) => (
@@ -242,7 +276,7 @@ export function CatalogView() {
             value={yearLevel}
             onChange={(e) => updateParam("year", e.target.value)}
             aria-label="Izberi letnik"
-            className="h-10 rounded-lg border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600"
+            className="h-11 rounded-xl border border-stone-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-600 sm:h-10 sm:rounded-lg"
           >
             <option value="">Vsi letniki</option>
             {availableYears.map((yr) => (

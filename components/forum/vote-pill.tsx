@@ -90,7 +90,7 @@ export function VotePill({
           : isDown
             ? "border-indigo-200 bg-indigo-50/90"
             : "border-stone-200/90 bg-stone-100/70"
-      } ${size === "sm" ? "h-7 gap-0.5 px-0.5" : "h-8 gap-1 px-1"}`}
+      } ${size === "sm" ? "h-8 gap-0.5 px-0.5 sm:h-7" : "h-9 gap-1 px-1 sm:h-8"}`}
     >
       <button
         type="button"
@@ -102,7 +102,7 @@ export function VotePill({
         aria-label="Glasuj za"
         aria-pressed={isUp}
         className={`flex cursor-pointer items-center justify-center rounded-full transition-colors ${
-          size === "sm" ? "h-6 w-6" : "h-6.5 w-6.5"
+          size === "sm" ? "h-7 w-7 sm:h-6 sm:w-6" : "h-7.5 w-7.5 sm:h-6.5 sm:w-6.5"
         } ${
           isUp
             ? "text-orange-600"
@@ -116,7 +116,7 @@ export function VotePill({
       </button>
       <span
         className={`font-mono font-bold tabular-nums ${
-          size === "sm" ? "text-[11px] px-0.5" : "text-xs px-0.5"
+          size === "sm" ? "px-0.5 text-[11px]" : "px-0.5 text-xs"
         } ${scoreColor}`}
       >
         {formatScore(score)}
@@ -131,7 +131,7 @@ export function VotePill({
         aria-label="Glasuj proti"
         aria-pressed={isDown}
         className={`flex cursor-pointer items-center justify-center rounded-full transition-colors ${
-          size === "sm" ? "h-6 w-6" : "h-6.5 w-6.5"
+          size === "sm" ? "h-7 w-7 sm:h-6 sm:w-6" : "h-7.5 w-7.5 sm:h-6.5 sm:w-6.5"
         } ${
           isDown
             ? "text-indigo-600"
